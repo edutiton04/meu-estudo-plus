@@ -2,7 +2,7 @@
   <img src="./banner.png" alt="Meus Estudos+ — organização de estudos para concursos públicos" width="100%">
 </p>
 
-# 📚 Meus Estudos+
+# 📚 Meus Estudos Plus
 
 Plataforma pessoal de organização de estudos para concursos públicos — edital verticalizado, estatísticas, histórico, planejamento semanal, simulados e revisões, tudo em uma única página.
 
