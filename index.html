@@ -6,6 +6,7 @@
 <title>Meu Estudo Plus</title>
 <meta name="description" content="Meu Estudo Plus: plataforma de estudos para concursos, faculdade e certificações." />
 <meta name="theme-color" content="#FFDBBB" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23664930%22%2F%3E%3Cg%20transform%3D%22translate%285%205%29%22%20fill%3D%22none%22%20stroke%3D%22%23FFDBBB%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22%2F%3E%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
@@ -1005,13 +1006,13 @@
 
   /* ===== Fase 6 · paleta, modais, transições, frase do dia ===== */
   :root{
-    --paper:#FFE4CC; --paper-deep:#FFDBBB; --paper-raised:#FFEEDD; --ink:#664930; --ink-soft:#7B5C43; --muted:#997E67;
+    --paper:#FFE4CC; --paper-deep:#FFDBBB; --paper-raised:#FFEEDD; --ink:#664930; --ink-soft:#6F5340; --muted:#7A5F4A; --faint:#997E67;
     --line:#E6C9AA; --line-strong:#CCBEB1; --accent:#664930; --accent-dark:#4A3321; --olive:#66784A; --danger:#A5402F; --bronze:#9A6B1E;
     --accent-soft:rgba(102,73,48,.10); --sage-soft:rgba(102,120,74,.16); --on-accent:#FFF4E8;
     --shadow-1:0 1px 2px rgba(60,40,25,.06),0 6px 20px rgba(60,40,25,.07); --shadow-2:0 2px 4px rgba(60,40,25,.08),0 14px 34px rgba(60,40,25,.14);
   }
   [data-theme="dark"]{
-    --paper:#2B2B2B; --paper-deep:#252525; --paper-raised:#303030; --ink:#CFCFCF; --ink-soft:#ADADAD; --muted:#8A8A8A;
+    --paper:#2B2B2B; --paper-deep:#252525; --paper-raised:#303030; --ink:#CFCFCF; --ink-soft:#B5B5B5; --muted:#9A9A9A; --faint:#7D7D7D;
     --line:#3F3F3F; --line-strong:#545454; --accent:#CFCFCF; --accent-dark:#EDEDED; --olive:#9DB08A; --danger:#E08B80; --bronze:#D6B16A;
     --accent-soft:rgba(207,207,207,.10); --sage-soft:rgba(157,176,138,.16); --on-accent:#252525;
     --shadow-1:0 1px 2px rgba(0,0,0,.30),0 6px 20px rgba(0,0,0,.25); --shadow-2:0 2px 4px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.45);
@@ -1121,6 +1122,7 @@
 </script>
 </head>
 <body>
+<script>try{if(localStorage.getItem('meus-estudos:tema')==='dark')document.body.setAttribute('data-theme','dark');}catch(e){}</script>
 <header>
   <div class="header-inner">
     <div class="logo">
@@ -7589,6 +7591,14 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   if(mi&&sb){ var chk=function(){ mi.hidden=!sb.querySelector('.status-banner.pre'); };
     new MutationObserver(chk).observe(sb,{childList:true,subtree:true,attributes:true}); chk();
     mi.addEventListener('click',function(){ var r=document.getElementById('preEditalNewBtn'); if(r) r.click(); }); }
+  [].forEach.call(document.querySelectorAll('.modal-box'),function(m,i){ m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); var h=m.querySelector('.modal-title'); if(h){ if(!h.id) h.id='mt'+i; m.setAttribute('aria-labelledby',h.id); } });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'||e.defaultPrevented) return;
+    var ov=document.querySelector('#dialogOverlay.open')||[].slice.call(document.querySelectorAll('.modal-overlay.open')).pop();
+    if(!ov||ov.id==='timerOverlay'||ov.id==='authOverlay') return;
+    var bs=[].slice.call(ov.querySelectorAll('.modal-actions .btn')).filter(function(x){return /^(cancelar|fechar|voltar|depois)/i.test(x.textContent.trim());});
+    if(bs[0]){ e.preventDefault(); bs[0].click(); }
+  });
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('nav.tabs button'); if(!t) return;
     var all=[].slice.call(document.querySelectorAll('nav.tabs button')),cur=all.findIndex(function(b){return b.classList.contains('active');}),nxt=all.indexOf(t);
