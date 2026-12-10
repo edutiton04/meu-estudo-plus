@@ -1100,6 +1100,89 @@
   [style*="color:#4A4840"],[style*="color: #4A4840"]{color:var(--ink-soft)!important}
   #dialogMessage{font-size:13.5px!important;line-height:1.55!important;color:var(--ink-soft)!important}
 
+  /* ===== Passo 1 · Central de Prioridades visual ===== */
+  .pri-bar{position:relative;height:8px;border-radius:999px;background:var(--paper-deep);min-width:60px}
+  .pri-bar>i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+  .pri-bar>i.ok{background:var(--olive)}.pri-bar>i.warn{background:var(--bronze)}
+  .pri-bar>i.lvl-high{background:var(--danger)}.pri-bar>i.lvl-medium{background:var(--bronze)}.pri-bar>i.lvl-low{background:var(--olive)}
+  .pri-bar>b{position:absolute;top:-3px;width:2px;height:14px;border-radius:2px;background:var(--ink);opacity:.55}
+  .priority-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+  .priority-gauge{flex:0 0 auto;min-width:104px;text-align:center;padding:10px 14px;border-radius:var(--r);background:var(--accent-soft)}
+  .priority-gauge strong{display:block;font-family:var(--serif);font-size:30px;line-height:1;font-weight:800}
+  .priority-gauge span{display:block;margin-top:5px;font-size:11.5px;font-weight:700}
+  .priority-gauge.high{background:rgba(165,64,47,.14);color:var(--danger)}
+  .priority-gauge.medium{background:rgba(154,107,30,.16);color:var(--bronze)}
+  .priority-gauge.low{background:var(--sage-soft);color:var(--olive)}
+  .priority-signals{display:grid;gap:12px;margin-bottom:14px}
+  .priority-signal{display:grid;grid-template-columns:120px 1fr minmax(120px,auto);gap:12px;align-items:center;font-size:13px}
+  .pri-label{color:var(--ink-soft);font-weight:500}
+  .pri-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .priority-why{font-size:13px;line-height:1.55;color:var(--ink-soft);margin:0 0 14px}
+  .priority-why strong{color:var(--ink)}
+  .priority-details{margin:14px 0 16px}
+  .priority-details summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 0;list-style:none}
+  .priority-details summary::before{content:"+ ";font-weight:800}
+  .priority-details[open] summary::before{content:"− "}
+  .priority-details .priority-config{margin-top:8px}
+  .priority-breakdown{display:grid;gap:8px;margin-top:12px}
+  .priority-breakdown-row{display:grid;grid-template-columns:130px 1fr 50px;gap:10px;align-items:center;font-size:12.5px;padding:0;border:none}
+  .priority-breakdown-row strong{text-align:right;font-variant-numeric:tabular-nums}
+  .priority-item>span:nth-child(2){display:block;min-width:0}
+  .priority-item .pri-bar{margin-top:6px;height:6px;width:100%}
+  @media (max-width:600px){
+    .priority-signal{grid-template-columns:1fr auto;gap:6px 10px}.priority-signal .pri-bar{grid-column:1/-1;order:3}
+    .priority-top{flex-direction:column}.priority-gauge{align-self:stretch}
+    .priority-breakdown-row{grid-template-columns:1fr 50px}.priority-breakdown-row .pri-bar{grid-column:1/-1;order:3}
+  }
+
+  /* ===== Passo 2 · Caderno de revisão ===== */
+  .fab-note{position:fixed;bottom:22px;right:84px;width:52px;height:52px;border-radius:50%;background:var(--paper-raised);color:var(--ink);border:1px solid var(--line-strong);box-shadow:var(--shadow-2);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:30}
+  .fab-note:hover{border-color:var(--accent);color:var(--accent)}
+  .fab-note .ico{width:20px;height:20px}
+  @media (max-width:900px){.fab-note{bottom:calc(84px + env(safe-area-inset-bottom));right:78px}}
+  #cadernoHeader{margin-bottom:14px}
+  .cad-summary{font-size:14px;color:var(--ink-soft)}.cad-summary strong{color:var(--ink);font-size:18px}
+  .cad-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .cad-toolbar input{flex:1 1 240px;min-height:40px}
+  .cad-toolbar .rev-tabs{margin:0}
+  .cad-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cad-chip{border:1px solid var(--line-strong);background:var(--paper-raised);color:var(--ink-soft);border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .cad-chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .cad-list{display:grid;gap:10px}
+  .cad-item{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .cad-item.done{opacity:.62}
+  .cad-main{min-width:0;flex:1}
+  .cad-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .cad-meta{font-size:12px;color:var(--muted)}
+  .cad-text{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .cad-item.done .cad-text{text-decoration:line-through}
+  .cad-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto;max-width:none}
+  @media (min-width:601px){.cad-actions{flex-wrap:nowrap}}
+  .cad-marker{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700}
+  .cad-marker.m-duvida{background:rgba(154,107,30,.16);color:var(--bronze)}
+  .cad-marker.m-errei{background:rgba(165,64,47,.14);color:var(--danger)}
+  .cad-marker.m-decorar{background:var(--accent-soft);color:var(--ink)}
+  .cad-marker.m-lembrar{background:var(--sage-soft);color:var(--olive)}
+  @media (max-width:600px){#signOutBtn{font-size:0;width:38px;padding:0;gap:0}}
+  @media (max-width:600px){.cad-item{flex-direction:column}.cad-actions{justify-content:flex-start;max-width:none}}
+
+  /* ===== Passo 3 · peso pelo edital, blocos e nota mínima ===== */
+  .sw-preview{margin:-4px 0 18px;padding:10px 14px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:13px;color:var(--ink-soft)}
+  .sw-preview strong{color:var(--ink)}
+  #examBlocksCard .priority-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .exb-total{font-size:13px;color:var(--ink-soft);font-weight:600}
+  .exb-list{display:grid;gap:10px}
+  .exb-row{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(200px,1.2fr) auto;gap:8px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+  .exb-name{font-weight:700;font-size:14px}
+  .exb-name small{display:block;margin-top:3px;font-weight:500;font-size:12px;color:var(--muted)}
+  .exb-share span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .exb-status{grid-column:1/-1;font-size:13px;padding:8px 12px;border-radius:var(--r-sm);background:var(--paper-deep);color:var(--ink-soft)}
+  .exb-status.ok{background:var(--sage-soft);color:var(--ink)}
+  .exb-status.warn{background:rgba(165,64,47,.14);color:var(--ink);border-left:3px solid var(--danger)}
+  .exb-toggle{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin:0 0 12px;cursor:pointer;line-height:1.4}
+  .exb-toggle input{margin-top:2px;accent-color:var(--accent)}
+  @media (max-width:700px){.exb-row{grid-template-columns:1fr}}
+
 </style>
 <script>
 (function(){
@@ -1347,6 +1430,7 @@
       <div class="edital-progress-bar"><div class="edital-progress-fill" id="editalProgressFill" style="width:0%;"></div></div>
       <span class="edital-progress-pct" id="editalProgressPct">0%</span>
     </div>
+    <div class="card" id="examBlocksCard" style="display:none;margin-bottom:16px;"></div>
     <div class="card priority-card" id="priorityCard">
       <div class="priority-head" id="priorityHead" style="cursor:pointer;">
         <div class="priority-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Central de Prioridades</div>
@@ -1653,6 +1737,7 @@
     <div class="rev-tabs" id="revMainTabs" style="margin-bottom:16px;">
       <button data-rev-view="topicos" class="active">Revisões de tópicos</button>
       <button data-rev-view="flashcards">Flashcards</button>
+      <button data-rev-view="caderno">Caderno</button>
     </div>
     <div class="rev-subpage active" id="rev-topicos">
       <div class="rev-tabs" id="revTabs">
@@ -1671,12 +1756,37 @@
       </div>
       <div id="flashcardsByTopicList" style="margin-top:16px;"></div>
     </div>
+    <div class="rev-subpage" id="rev-caderno">
+      <div class="card" id="cadernoHeader">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div id="cadernoSummary" class="cad-summary"></div>
+          <button class="btn btn-primary" id="cadernoNewBtn" type="button">+ Nova anotação</button>
+        </div>
+        <div class="cad-toolbar">
+          <input type="text" id="cadernoSearch" placeholder="Buscar nas anotações, matérias ou tópicos..." />
+          <div class="rev-tabs" id="cadernoStatusTabs">
+            <button type="button" data-cad-status="pendentes" class="active">Pendentes</button>
+            <button type="button" data-cad-status="resolvidas">Resolvidas</button>
+            <button type="button" data-cad-status="todas">Todas</button>
+          </div>
+        </div>
+        <div class="cad-chips">
+          <button type="button" class="cad-chip active" data-cad-marker="all">Todas</button>
+          <button type="button" class="cad-chip" data-cad-marker="duvida">Dúvida</button>
+          <button type="button" class="cad-chip" data-cad-marker="errei">Errei</button>
+          <button type="button" class="cad-chip" data-cad-marker="decorar">Decorar</button>
+          <button type="button" class="cad-chip" data-cad-marker="lembrar">Lembrar</button>
+        </div>
+      </div>
+      <div id="cadernoList" class="cad-list"></div>
+    </div>
   </div>
 </div>
 
 
 <!-- Floating timer -->
 <button class="fab-timer" id="fabTimerBtn" aria-label="Cronômetro">&#9201;</button>
+<button class="fab-note" id="fabNoteBtn" aria-label="Nova anotação" title="Nova anotação"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
 <div class="modal-overlay" id="timerOverlay">
   <div class="timer-card">
     <!-- Setup -->
@@ -1761,6 +1871,7 @@
         <button class="timer-round-btn-lg white" id="timerPauseBtn" aria-label="Pausar/retomar">&#10074;&#10074;</button>
         <button class="timer-round-btn-lg teal" id="timerStopBtnBig" aria-label="Parar e salvar">&#9632;</button>
       </div>
+      <div style="text-align:center;margin:4px 0 10px;"><button type="button" class="btn btn-outline btn-small" id="timerNoteBtn">Anotar algo para revisar</button></div>
       <p class="timer-add-label" id="freeAddLabel">Adicione mais tempo se quiser continuar estudando:</p>
       <div class="timer-add-row" id="freeAddRow">
         <button type="button" class="timer-add-pill" data-add-min="1">+ 1min</button>
@@ -2012,6 +2123,57 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="cadernoOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="cadernoModalTitle">Nova anotação</div>
+    <p class="field-hint">Anote uma dúvida, um erro ou algo para decorar. Fica salvo no Caderno, na aba Revisões.</p>
+    <div class="field-row">
+      <label class="field-label" for="cadernoText">Anotação</label>
+      <textarea id="cadernoText" style="min-height:110px;" placeholder="O que você quer lembrar de rever?"></textarea>
+    </div>
+    <div class="field-row">
+      <label class="field-label">Tipo</label>
+      <div class="tipo-checks">
+        <label class="tipo-check"><input type="radio" name="cadernoMarker" value="duvida" checked> Dúvida</label>
+        <label class="tipo-check"><input type="radio" name="cadernoMarker" value="errei"> Errei</label>
+        <label class="tipo-check"><input type="radio" name="cadernoMarker" value="decorar"> Decorar</label>
+        <label class="tipo-check"><input type="radio" name="cadernoMarker" value="lembrar"> Lembrar</label>
+      </div>
+    </div>
+    <div class="field-grid-2">
+      <div><label class="field-label" for="cadernoSubject">Matéria (opcional)</label><select id="cadernoSubject"></select></div>
+      <div><label class="field-label" for="cadernoTopic">Tópico (opcional)</label><select id="cadernoTopic"></select></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="cadernoCancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="cadernoSaveBtn">Salvar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="subjectWeightOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="swTitle">Peso e pontuação</div>
+    <p class="field-hint">Informe como a matéria é cobrada no edital. O peso é calculado pelos pontos que ela vale na prova, e o app usa isso para priorizar o estudo.</p>
+    <div class="field-grid-2">
+      <div><label class="field-label" for="swQuestions">Nº de questões</label><input type="number" id="swQuestions" min="1" step="1" placeholder="Ex.: 10" /></div>
+      <div><label class="field-label" for="swPoints">Pontos por questão</label><input type="text" id="swPoints" inputmode="decimal" placeholder="Ex.: 1 ou 2" /></div>
+    </div>
+    <div class="sw-preview" id="swPreview"></div>
+    <div class="field-row">
+      <label class="field-label" for="swBlock">Bloco (opcional)</label>
+      <input type="text" id="swBlock" list="swBlocks" placeholder="Ex.: Bloco I, Conhecimentos Gerais" />
+      <datalist id="swBlocks"></datalist>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="swManual">Peso manual de 1 a 5 (opcional)</label>
+      <input type="number" id="swManual" min="1" max="5" step="1" placeholder="Usado só se não houver questões e pontos" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="swCancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="swSaveBtn">Salvar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="dialogOverlay">
   <div class="modal-box" id="dialogBox">
     <h2 class="modal-title" id="dialogTitle">Confirmar</h2>
@@ -2230,6 +2392,13 @@ QUESTOES_PROVA: 100
 
 • A data vai em ano-mês-dia (AAAA-MM-DD).
 • Se o edital NÃO informar a data ou o número de questões, simplesmente apague a linha correspondente. Não escreva "não informado".
+• Se o edital exigir NOTA MÍNIMA em um bloco (em pontos), acrescente uma linha por bloco no formato abaixo. Se não houver nota mínima, não escreva essas linhas:
+
+NOTA_MINIMA_BLOCO: Bloco I = 18
+
+• Se o edital disser que cada item ERRADO anula um item CERTO (modelo Certo/Errado, como no Cebraspe), acrescente esta linha. Caso contrário, não escreva nada:
+
+ERRO_ANULA_ACERTO: sim
 
 ━━ ETAPA 2 — INFORMAÇÕES GERAIS ━━
 Escreva uma linha com INFORMACOES_CONCURSO: e, logo abaixo, uma linha no formato "Rótulo: valor" para cada item abaixo que o edital mencionar. Pule os que não aparecerem, sem inventar nada:
@@ -2241,13 +2410,18 @@ Cada item deve ocupar uma única linha e ser curto.
 ━━ ETAPA 3 — CONTEÚDO PROGRAMÁTICO ━━
 Liste todas as matérias, cada uma com seus tópicos:
 
-## Nome da matéria (peso: 3)
+## Nome da matéria (peso: 3; questoes: 10; pontos: 2; bloco: Bloco I)
 - tópico
 - tópico
 
 Regras:
 1. Uma linha começando com "## " para cada matéria, com o nome como está no edital.
-2. O peso é um número inteiro de 1 (menos importante) a 5 (mais importante). Baseie-se no número de questões da matéria ou no peso/pontuação que o edital declarar. Se o edital não der nenhuma pista, use peso 3 em todas.
+2. Dentro dos parênteses, separe os campos com ponto e vírgula:
+   • peso: número inteiro de 1 (menos importante) a 5 (mais importante), baseado nos pontos totais da matéria (questões × pontos por questão) ou, se o edital não der pontuação, no número de questões. Se não houver nenhuma pista, use 3 em todas.
+   • questoes: quantidade de questões da matéria na prova objetiva (só o número).
+   • pontos: valor de CADA questão dessa matéria (ex.: 1 ou 2; pode ser decimal, ex.: 0,5).
+   • bloco: nome do bloco ou grupo da matéria, exatamente como no edital (ex.: Bloco I, Conhecimentos Gerais).
+   Se o edital não informar questoes, pontos ou bloco, OMITA esse campo. Nunca invente valores.
 3. Um tópico por linha, começando com "- ". Copie os tópicos como estão no edital: não resuma, não invente e não pule nenhum.
 4. Se uma mesma matéria aparecer mais de uma vez, junte tudo em uma só.
 5. Se houver vários cargos com conteúdos diferentes, use apenas o conteúdo do primeiro cargo listado.
@@ -2260,6 +2434,7 @@ Regras:
 ━━ EXEMPLO (só para mostrar o formato; não copie o conteúdo) ━━
 DATA_PROVA: 2099-12-31
 QUESTOES_PROVA: 100
+NOTA_MINIMA_BLOCO: Bloco I = 12
 
 INFORMACOES_CONCURSO:
 Órgão/Banca: Órgão Exemplo / Banca Exemplo
@@ -2267,18 +2442,18 @@ Cargo: Cargo Exemplo
 Vagas: 10 imediatas e 20 de cadastro de reserva
 Fases do concurso: 1ª prova objetiva (eliminatória e classificatória); 2ª avaliação de títulos (classificatória)
 
-## Língua Portuguesa (peso: 4)
+## Língua Portuguesa (peso: 4; questoes: 20; pontos: 1; bloco: Bloco I)
 - Compreensão e interpretação de textos
 - Ortografia oficial
 
-## Noções de Informática (peso: 2)
+## Noções de Informática (peso: 2; questoes: 10; pontos: 1; bloco: Bloco II)
 - Conceitos de internet e intranet
 
 ━━ EDITAL ━━
 [COLE AQUI O TEXTO DO EDITAL]
 
 ━━ LEMBRETE FINAL ━━
-Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA, INFORMACOES_CONCURSO e as matérias com "## " e tópicos com "- "), sem nenhum texto extra.`;
+Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA, NOTA_MINIMA_BLOCO e ERRO_ANULA_ACERTO se houver, INFORMACOES_CONCURSO e as matérias com "## " e tópicos com "- "), sem nenhum texto extra.`;
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -2460,7 +2635,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     return "pct-bad";
   }
 
-  let state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], schedule: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+  let state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
   let running = null; // { startedAt }
   let tickInterval = null;
   let editingSessionId = null;
@@ -2820,7 +2995,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     }
   }
   function loadActiveProfileData() {
-    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
     try {
       const raw = localStorage.getItem(profileDataKey(activeProfileId));
       if (raw) {
@@ -2835,6 +3010,9 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         });
         state.simulados = parsed.simulados || [];
         state.revisions = parsed.revisions || [];
+        state.caderno = Array.isArray(parsed.caderno) ? parsed.caderno : [];
+        state.blockMins = (parsed.blockMins && typeof parsed.blockMins === "object" && !Array.isArray(parsed.blockMins)) ? parsed.blockMins : {};
+        state.examPenalty = parsed.examPenalty === true;
         state.schedule = parsed.schedule || [];
         state.examDate = parsed.examDate || null;
         state.examQuestions = parsed.examQuestions || null;
@@ -2965,7 +3143,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const id = uid();
     profiles.push({ id: id, name: name, type: OBJECTIVE_TYPES[type] ? type : "concurso" });
     activeProfileId = id;
-    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
     saveProfilesList();
     save();
     return id;
@@ -3274,7 +3452,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       }) : []
     }));
     const newState = {
-      subjects: newSubjects, sessions: [], cycle: [], simulados: [], revisions: [], schedule: [],
+      subjects: newSubjects, sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [],
       examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 }
     };
     const newId = uid();
@@ -3554,7 +3732,18 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   function sessionsForTopic(topicId) {
     return state.sessions.filter(s => s.topicId === topicId);
   }
+  // ---------- PESO PELO EDITAL: questões × pontos por questão, blocos e nota mínima ----------
+  function editalPoints(s) { return (Number(s.questions) > 0 && Number(s.pointsPerQuestion) > 0) ? Number(s.questions) * Number(s.pointsPerQuestion) : 0; }
+  function hasEditalPoints(s) { return editalPoints(s) > 0; }
+  function fmtPts(n) { return Number(Number(n).toFixed(2)).toLocaleString("pt-BR"); }
+  function fmtWeight(w) { return Number(Number(w).toFixed(1)).toLocaleString("pt-BR"); }
   function getSubjectWeight(subject) {
+    const pts = editalPoints(subject);
+    if (pts > 0) {
+      let max = pts;
+      state.subjects.forEach(s => { const p = editalPoints(s); if (p > max) max = p; });
+      return Math.max(1, Math.round(5 * pts / max * 10) / 10);
+    }
     return (subject.weight != null && subject.weight > 0) ? subject.weight : Math.max(1, subject.topics.length);
   }
   function topicAgg(topicId) {
@@ -3754,6 +3943,10 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     ).slice(0, Math.min(5, state.subjects.length));
   }
 
+  function priBar(pct, cls, marker) {
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    return '<div class="pri-bar"><i class="' + (cls || '') + '" style="width:' + p + '%"></i>' + (marker != null ? '<b style="left:' + marker + '%"></b>' : '') + '</div>';
+  }
   function renderPriorityBreakdown(b) {
     const rows = [
       ["Importância", b.importance, 30],
@@ -3764,7 +3957,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       ["Revisões", b.revision, 6]
     ];
     return '<div class="priority-breakdown">' + rows.map(r =>
-      '<div class="priority-breakdown-row"><span>' + r[0] + '</span><strong>' + r[1] + '/' + r[2] + '</strong></div>'
+      '<div class="priority-breakdown-row"><span>' + r[0] + '</span>' + priBar(Math.max(0, r[1]) / r[2] * 100, '') + '<strong>' + r[1] + '/' + r[2] + '</strong></div>'
     ).join('') + '</div>';
   }
 
@@ -3790,27 +3983,37 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const main = items[0];
     const m = main.metrics;
     const daysLabel = m.lastStudy ? (m.daysWithoutStudy === 0 ? "Hoje" : m.daysWithoutStudy + " dia" + (m.daysWithoutStudy === 1 ? "" : "s")) : "Nunca";
+    const w5 = Math.min(5, main.weight);
+    const accOk = m.pct != null && m.pct >= cfg.targetPct;
+    const daysPct = m.lastStudy ? Math.min(100, m.daysWithoutStudy / 14 * 100) : 100;
+    const signals = [
+      ['Peso na prova', priBar(w5 / 5 * 100, ''), 'Peso ' + fmtWeight(w5) + '/5'],
+      ['Seu acerto', priBar(m.pct == null ? 0 : m.pct, accOk ? 'ok' : 'warn', cfg.targetPct), m.pct == null ? 'Sem questões' : m.pct + '% · meta ' + cfg.targetPct + '%'],
+      ['Questões feitas', priBar(m.questions / cfg.minQuestions * 100, m.questions >= cfg.minQuestions ? 'ok' : ''), m.questions + ' de ' + cfg.minQuestions],
+      ['Tempo parado', priBar(daysPct, daysPct >= 70 ? 'warn' : ''), daysLabel === "Nunca" ? "Nunca estudou" : daysLabel]
+    ];
     content.innerHTML =
       '<div class="priority-main">' +
-        '<div class="priority-name">' + escapeHtml(main.subjectName) + '</div>' +
-        '<div class="priority-domain ' + main.domain.className + '">' + main.domain.label + ' · ' + main.domain.phase + '</div>' +
-        '<div class="priority-score">Prioridade: ' + main.score + '/100 <span class="priority-level ' + main.levelClass + '">' + main.level + '</span></div>' +
-        '<div class="priority-meta-grid">' +
-          '<div class="priority-meta"><div class="priority-meta-label">Acertos</div><div class="priority-meta-value">' + (m.pct == null ? "—" : m.pct + "%") + '</div></div>' +
-          '<div class="priority-meta"><div class="priority-meta-label">Questões</div><div class="priority-meta-value">' + m.questions + '</div></div>' +
-          '<div class="priority-meta"><div class="priority-meta-label">Peso</div><div class="priority-meta-value">' + main.weight + '/5</div></div>' +
-          '<div class="priority-meta"><div class="priority-meta-label">Último estudo</div><div class="priority-meta-value">' + daysLabel + '</div></div>' +
+        '<div class="priority-top">' +
+          '<div style="min-width:0;"><div class="priority-name">' + escapeHtml(main.subjectName) + '</div>' +
+          '<div class="priority-domain ' + main.domain.className + '">' + main.domain.label + ' · ' + main.domain.phase + '</div></div>' +
+          '<div class="priority-gauge ' + main.levelClass + '"><strong>' + main.score + '</strong><span>Prioridade ' + main.level + '</span></div>' +
         '</div>' +
+        '<div class="priority-signals">' + signals.map(s =>
+          '<div class="priority-signal"><span class="pri-label">' + s[0] + '</span>' + s[1] + '<span class="pri-value">' + s[2] + '</span></div>'
+        ).join('') + '</div>' +
+        (main.reasons.length ? '<p class="priority-why"><strong>Por quê:</strong> ' + main.reasons.map(r => escapeHtml(r)).join(' · ') + '</p>' : '') +
         '<div class="priority-recommendation"><strong>Recomendação</strong>' + main.recommendation.label + ' — ' + main.recommendedMinutes + ' min</div>' +
-        (m.recentPct != null ? '<div class="priority-config">Últimas ' + m.recentTotal + ' questões: ' + m.recentPct + '% · tendência ' + (m.trend > 0 ? '+' : '') + m.trend + ' p.p.</div>' : '') +
-        '<div class="priority-config">Cobertura estimada da matéria: ' + m.coverage + '% · Meta: ' + cfg.targetPct + '% / ' + cfg.minQuestions + ' questões</div>' +
-        renderPriorityBreakdown(main.breakdown) +
-        (main.reasons.length ? '<ul class="priority-reasons">' + main.reasons.map(r => '<li>' + escapeHtml(r) + '</li>').join("") + '</ul>' : '') +
+        '<details class="priority-details"><summary>Ver como a pontuação foi calculada</summary>' +
+          (m.recentPct != null ? '<div class="priority-config">Últimas ' + m.recentTotal + ' questões: ' + m.recentPct + '% · tendência ' + (m.trend > 0 ? '+' : '') + m.trend + ' p.p.</div>' : '') +
+          '<div class="priority-config">Cobertura estimada da matéria: ' + m.coverage + '% · Meta: ' + cfg.targetPct + '% / ' + cfg.minQuestions + ' questões</div>' +
+          renderPriorityBreakdown(main.breakdown) +
+        '</details>' +
         '<button class="btn btn-primary btn-small" id="priorityStudyNowBtn">Estudar agora</button>' +
       '</div>' +
       (items.length > 1 ?
         '<div class="priority-list">' + items.slice(1).map((x, i) =>
-          '<div class="priority-item"><span>' + (i + 2) + 'º</span><span style="min-width:0;">' + escapeHtml(x.subjectName) + ' · ' + escapeHtml(x.domain.label) + '</span><span class="priority-item-score">' + x.score + '</span></div>'
+          '<div class="priority-item"><span>' + (i + 2) + 'º</span><span style="min-width:0;">' + escapeHtml(x.subjectName) + ' · ' + escapeHtml(x.domain.label) + priBar(x.score, 'lvl-' + x.levelClass) + '</span><span class="priority-item-score">' + x.score + '</span></div>'
         ).join("") + '</div>' : '');
 
     const btn = document.getElementById("priorityStudyNowBtn");
@@ -4415,7 +4618,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
           '<div class="subject-color-bar" style="background:' + color + ';"></div>' +
           '<div class="subject-header-name">' + escapeHtml(subject.name) + '</div>' +
           '<div class="subject-header-meta">' + studyMetrics.coverage + '% cobertura estimada &middot; ' + agg.done + '/' + agg.total + ' tópicos confirmados &middot; ' + fmtHoursLong(agg.seconds) + '</div>' +
-          '<span class="weight-badge" data-edit-weight="' + subject.id + '" title="Peso desta matéria no edital — clique para ajustar. Usado para focar o cronograma e as revisões.">Peso ' + getSubjectWeight(subject) + (subject.weight != null ? '' : ' &middot; auto') + '</span>' +
+          '<span class="weight-badge" data-edit-weight="' + subject.id + '" title="Peso desta matéria no edital — clique para ajustar. Usado para focar o cronograma e as revisões.">Peso ' + fmtWeight(getSubjectWeight(subject)) + (hasEditalPoints(subject) ? ' &middot; ' + fmtPts(editalPoints(subject)) + ' pts' : (subject.weight != null ? '' : ' &middot; auto')) + '</span>' +
           '<span class="weight-badge" data-edit-weekly-goal="' + subject.id + '" title="Meta semanal de estudo para esta matéria — clique para definir.">' + (subject.weeklyGoalMinutes ? "Meta " + fmtHoursLong(subject.weeklyGoalMinutes * 60) + "/sem" : "+ Meta semanal") + '</span>' +
           '<svg class="chevron' + (collapsed ? " collapsed" : "") + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
         '</div>' +
@@ -4445,19 +4648,10 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       });
     });
     container.querySelectorAll("[data-edit-weight]").forEach(el => {
-      el.addEventListener("click", async (e) => {
+      el.addEventListener("click", (e) => {
         e.stopPropagation();
         const subject = state.subjects.find(s => s.id === el.getAttribute("data-edit-weight"));
-        if (!subject) return;
-        const atual = subject.weight != null ? String(subject.weight) : "";
-        const novo = await promptDialog("Peso desta matéria no edital (1 a 5 — quanto maior, maior a importância no planejamento, especialmente enquanto o domínio estiver abaixo da meta).\nDeixe em branco para usar um peso automático baseado na estrutura do edital:", atual, { title: "Peso da matéria", placeholder: "1 a 5" });
-        if (novo === null) return;
-        if (novo.trim() === "") { subject.weight = null; }
-        else {
-          const n = Math.min(5, Math.max(1, Math.round(Number(novo))));
-          if (!isNaN(n)) subject.weight = n;
-        }
-        save(); renderAll();
+        if (subject) openSubjectWeightModal(subject);
       });
     });
     container.querySelectorAll("[data-edit-weekly-goal]").forEach(el => {
@@ -5338,14 +5532,238 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.getElementById("achSummary").textContent = unlockedCount + "/" + ACHIEVEMENTS.length;
   }
 
+  // ---------- CADERNO DE REVISÃO (anotações para revisar depois) ----------
+  const CADERNO_MARKERS = { duvida: "Dúvida", errei: "Errei", decorar: "Decorar", lembrar: "Lembrar" };
+  const cadernoFilter = { marker: "all", status: "pendentes", q: "" };
+  let cadernoEditingId = null;
+  function cadernoList() { if (!Array.isArray(state.caderno)) state.caderno = []; return state.caderno; }
+  function cadernoTopicOf(e) {
+    const s = state.subjects.find(x => x.id === e.subjectId);
+    return { subject: s || null, topic: s ? (s.topics.find(t => t.id === e.topicId) || null) : null };
+  }
+  function openCadernoModal(opts) {
+    opts = opts || {};
+    const e = opts.entry || null;
+    cadernoEditingId = e ? e.id : null;
+    document.getElementById("cadernoModalTitle").textContent = e ? "Editar anotação" : "Nova anotação";
+    document.getElementById("cadernoText").value = e ? e.text : "";
+    const marker = e ? e.marker : (opts.marker || "duvida");
+    document.querySelectorAll('input[name="cadernoMarker"]').forEach(r => { r.checked = r.value === marker; });
+    const sid = e ? (e.subjectId || "") : (opts.subjectId || "");
+    const subjSel = document.getElementById("cadernoSubject"), topSel = document.getElementById("cadernoTopic");
+    populateSubjectSelect(subjSel, sid, true);
+    if (subjSel.options.length) subjSel.options[0].textContent = "— Sem matéria —";
+    populateTopicSelect(topSel, subjSel.value, e ? (e.topicId || "") : (opts.topicId || ""), true);
+    document.getElementById("cadernoOverlay").classList.add("open");
+    setTimeout(() => document.getElementById("cadernoText").focus(), 0);
+  }
+  function closeCadernoModal() { document.getElementById("cadernoOverlay").classList.remove("open"); cadernoEditingId = null; }
+  function saveCadernoFromModal() {
+    const text = document.getElementById("cadernoText").value.trim();
+    if (!text) { alert("Escreva a anotação antes de salvar."); return; }
+    const checked = document.querySelector('input[name="cadernoMarker"]:checked');
+    const marker = checked ? checked.value : "duvida";
+    const subjectId = document.getElementById("cadernoSubject").value || null;
+    const topicId = (subjectId && document.getElementById("cadernoTopic").value) || null;
+    const list = cadernoList();
+    if (cadernoEditingId) {
+      const e = list.find(x => x.id === cadernoEditingId);
+      if (e) { e.text = text; e.marker = marker; e.subjectId = subjectId; e.topicId = topicId; }
+    } else {
+      list.push({ id: uid(), text: text, marker: marker, subjectId: subjectId, topicId: topicId, date: todayKey(), createdAt: Date.now(), done: false, doneAt: null });
+    }
+    save(); renderAll(); closeCadernoModal();
+    alert("Anotação salva com sucesso no Caderno.");
+  }
+  function renderCaderno() {
+    const host = document.getElementById("cadernoList");
+    if (!host) return;
+    const all = cadernoList();
+    const pend = all.filter(e => !e.done);
+    const counts = { duvida: 0, errei: 0, decorar: 0, lembrar: 0 };
+    pend.forEach(e => { if (counts[e.marker] != null) counts[e.marker]++; });
+    document.getElementById("cadernoSummary").innerHTML = pend.length
+      ? '<strong>' + pend.length + '</strong> anotaç' + (pend.length === 1 ? 'ão pendente' : 'ões pendentes') + ' · ' + Object.keys(CADERNO_MARKERS).map(k => counts[k] + ' ' + CADERNO_MARKERS[k].toLowerCase()).join(' · ')
+      : (all.length ? 'Tudo resolvido por aqui. ✓' : 'Seu caderno está vazio — anote dúvidas, erros e o que quiser rever depois.');
+    document.querySelectorAll("[data-cad-marker]").forEach(b => b.classList.toggle("active", b.getAttribute("data-cad-marker") === cadernoFilter.marker));
+    document.querySelectorAll("[data-cad-status]").forEach(b => b.classList.toggle("active", b.getAttribute("data-cad-status") === cadernoFilter.status));
+    let items = all.filter(e => cadernoFilter.status === "todas" ? true : (cadernoFilter.status === "resolvidas" ? e.done : !e.done));
+    if (cadernoFilter.marker !== "all") items = items.filter(e => e.marker === cadernoFilter.marker);
+    if (cadernoFilter.q.trim()) {
+      items = items.filter(e => { const r = cadernoTopicOf(e); return textContains(e.text + " " + (r.subject ? r.subject.name : "") + " " + (r.topic ? r.topic.name : ""), cadernoFilter.q); });
+    }
+    items.sort((a, b) => (b.done ? (b.doneAt || 0) : (b.createdAt || 0)) - (a.done ? (a.doneAt || 0) : (a.createdAt || 0)));
+    if (!items.length) {
+      host.innerHTML = '<p class="empty-hint">' + (all.length ? 'Nenhuma anotação neste filtro.' : 'Nada anotado ainda. Use o botão de lápis no canto da tela, em qualquer página, para anotar na hora.') + '</p>';
+      return;
+    }
+    host.innerHTML = items.map(e => {
+      const r = cadernoTopicOf(e);
+      const d = (e.date || "").split("-");
+      const dateTxt = d.length === 3 ? d[2] + "/" + d[1] : "";
+      const meta = [r.subject ? escapeHtml(r.subject.name) : "Sem matéria", r.topic ? escapeHtml(r.topic.name) : "", dateTxt].filter(Boolean).join(" · ");
+      return '<div class="cad-item' + (e.done ? ' done' : '') + '" data-cad-id="' + e.id + '">' +
+        '<div class="cad-main"><div class="cad-head"><span class="cad-marker m-' + e.marker + '">' + (CADERNO_MARKERS[e.marker] || "Nota") + '</span><span class="cad-meta">' + meta + '</span></div>' +
+        '<div class="cad-text">' + escapeHtml(e.text) + '</div></div>' +
+        '<div class="cad-actions">' +
+          '<button type="button" class="btn btn-outline btn-small" data-cad-act="toggle">' + (e.done ? 'Reabrir' : 'Resolver') + '</button>' +
+          '<button type="button" class="btn btn-outline btn-small" data-cad-act="edit">Editar</button>' +
+          (r.topic ? '<button type="button" class="btn btn-outline btn-small" data-cad-act="flash">Virar flashcard</button>' : '') +
+          '<button type="button" class="btn btn-outline btn-small" data-cad-act="del">Excluir</button>' +
+        '</div></div>';
+    }).join("");
+  }
+  (function initCaderno() {
+    const host = document.getElementById("cadernoList");
+    if (!host) return;
+    host.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-cad-act]");
+      const item = ev.target.closest("[data-cad-id]");
+      if (!btn || !item) return;
+      const list = cadernoList();
+      const e = list.find(x => x.id === item.getAttribute("data-cad-id"));
+      if (!e) return;
+      const act = btn.getAttribute("data-cad-act");
+      if (act === "toggle") { e.done = !e.done; e.doneAt = e.done ? Date.now() : null; save(); renderAll(); }
+      else if (act === "edit") { openCadernoModal({ entry: e }); }
+      else if (act === "del") {
+        const ok = await confirmDialog("Esta anotação será removida do Caderno.", { title: "Excluir anotação", confirmLabel: "Excluir", danger: true });
+        if (ok) { state.caderno = list.filter(x => x.id !== e.id); save(); renderAll(); }
+      } else if (act === "flash") {
+        const r = cadernoTopicOf(e);
+        if (!r.topic) return;
+        const back = await promptDialog("Frente: " + e.text.slice(0, 140) + "\nDigite a resposta (verso do flashcard).", "", { title: "Virar flashcard", confirmLabel: "Criar flashcard" });
+        if (back === null || !back.trim()) return;
+        r.topic.flashcards = r.topic.flashcards || [];
+        r.topic.flashcards.push({ id: uid(), front: e.text, back: back.trim(), stage: 0, nextDate: todayKey(), lastReviewed: null });
+        save(); renderAll();
+        alert("Flashcard criado com sucesso no tópico " + r.topic.name + ".");
+      }
+    });
+    document.querySelectorAll("[data-cad-marker]").forEach(b => b.addEventListener("click", () => { cadernoFilter.marker = b.getAttribute("data-cad-marker"); renderCaderno(); }));
+    document.querySelectorAll("[data-cad-status]").forEach(b => b.addEventListener("click", () => { cadernoFilter.status = b.getAttribute("data-cad-status"); renderCaderno(); }));
+    document.getElementById("cadernoSearch").addEventListener("input", (ev) => { cadernoFilter.q = ev.target.value; renderCaderno(); });
+    document.getElementById("cadernoNewBtn").addEventListener("click", () => openCadernoModal());
+    document.getElementById("fabNoteBtn").addEventListener("click", () => openCadernoModal());
+    document.getElementById("timerNoteBtn").addEventListener("click", () => openCadernoModal({ subjectId: timerSubjectSelect.value || "", topicId: timerTopicSelect.value || "" }));
+    document.getElementById("cadernoSaveBtn").addEventListener("click", saveCadernoFromModal);
+    document.getElementById("cadernoCancelBtn").addEventListener("click", closeCadernoModal);
+    document.getElementById("cadernoSubject").addEventListener("change", (ev) => populateTopicSelect(document.getElementById("cadernoTopic"), ev.target.value, "", true));
+    document.getElementById("cadernoText").addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); saveCadernoFromModal(); } });
+  })();
+
+  // ---------- Peso e pontuação da matéria (modal) + card "Prova e blocos" ----------
+  let swSubjectId = null;
+  function swParse(v) { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; }
+  function swUpdatePreview() {
+    const subj = state.subjects.find(s => s.id === swSubjectId);
+    const el = document.getElementById("swPreview");
+    if (!subj || !el) return;
+    const q = Math.round(swParse(document.getElementById("swQuestions").value)), p = swParse(document.getElementById("swPoints").value);
+    if (!(q > 0 && p > 0)) { el.innerHTML = "Informe as duas coisas para calcular o peso pelo edital."; return; }
+    const pts = q * p;
+    let total = pts, max = pts;
+    state.subjects.forEach(s => { if (s.id === subj.id) return; const sp = editalPoints(s); total += sp; if (sp > max) max = sp; });
+    el.innerHTML = 'Vale <strong>' + fmtPts(pts) + ' pontos</strong>' + (total > pts ? ' (' + Math.round(pts / total * 100) + '% da prova informada)' : '') + ' · peso equivalente <strong>' + fmtWeight(Math.max(1, Math.round(5 * pts / max * 10) / 10)) + '/5</strong>';
+  }
+  function openSubjectWeightModal(subject) {
+    swSubjectId = subject.id;
+    document.getElementById("swTitle").textContent = "Peso e pontuação — " + subject.name;
+    document.getElementById("swQuestions").value = subject.questions || "";
+    document.getElementById("swPoints").value = subject.pointsPerQuestion ? String(subject.pointsPerQuestion).replace(".", ",") : "";
+    document.getElementById("swBlock").value = subject.block || "";
+    document.getElementById("swManual").value = subject.weight != null ? subject.weight : "";
+    const names = Array.from(new Set(state.subjects.map(s => s.block).filter(Boolean)));
+    document.getElementById("swBlocks").innerHTML = names.map(n => '<option value="' + escapeHtml(n) + '"></option>').join("");
+    swUpdatePreview();
+    document.getElementById("subjectWeightOverlay").classList.add("open");
+    setTimeout(() => document.getElementById("swQuestions").focus(), 0);
+  }
+  function closeSubjectWeightModal() { document.getElementById("subjectWeightOverlay").classList.remove("open"); swSubjectId = null; }
+  function saveSubjectWeightModal() {
+    const subj = state.subjects.find(s => s.id === swSubjectId);
+    if (!subj) return;
+    const qRaw = document.getElementById("swQuestions").value.trim(), pRaw = document.getElementById("swPoints").value.trim();
+    const q = Math.round(swParse(qRaw)), p = swParse(pRaw);
+    if ((qRaw && !pRaw) || (!qRaw && pRaw) || (qRaw && !(q > 0 && p > 0))) { alert("Preencha o número de questões e os pontos por questão com valores maiores que zero (ou deixe os dois em branco)."); return; }
+    if (q > 0) { subj.questions = q; subj.pointsPerQuestion = p; } else { delete subj.questions; delete subj.pointsPerQuestion; }
+    const blk = document.getElementById("swBlock").value.trim();
+    if (blk) subj.block = blk; else delete subj.block;
+    const man = document.getElementById("swManual").value.trim();
+    if (man === "") subj.weight = null;
+    else { const n = Math.min(5, Math.max(1, Math.round(Number(man)))); if (!isNaN(n)) subj.weight = n; }
+    save(); renderAll(); closeSubjectWeightModal();
+    alert("Peso e pontuação salvos com sucesso.");
+  }
+  function renderExamBlocks() {
+    const host = document.getElementById("examBlocksCard");
+    if (!host) return;
+    const withPts = state.subjects.filter(hasEditalPoints);
+    if (!withPts.length) { host.style.display = "none"; host.innerHTML = ""; return; }
+    host.style.display = "";
+    const mins = state.blockMins || {};
+    const totalPts = withPts.reduce((a, s) => a + editalPoints(s), 0);
+    const totalQ = withPts.reduce((a, s) => a + Number(s.questions), 0);
+    const groups = {};
+    withPts.forEach(s => { const k = s.block || ""; (groups[k] = groups[k] || []).push(s); });
+    const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || a.localeCompare(b));
+    const rows = keys.map(k => {
+      const subs = groups[k];
+      const q = subs.reduce((a, s) => a + Number(s.questions), 0), pts = subs.reduce((a, s) => a + editalPoints(s), 0);
+      let covered = 0, earned = 0;
+      subs.forEach(s => { const sm = subjectStudyMetrics(s); if (sm.questions > 0) { const net = state.examPenalty ? Math.max(0, sm.corretas - sm.erradas) : sm.corretas; covered += editalPoints(s); earned += editalPoints(s) * net / sm.questions; } });
+      const rate = covered ? earned / covered : null;
+      const est = rate != null ? rate * pts : null;
+      const min = (k && mins[k] != null && mins[k] !== "") ? Number(mins[k]) : null;
+      let status = "", cls = "none";
+      if (k && min != null) {
+        if (est == null) { status = "Sem questões feitas neste bloco ainda."; }
+        else if (est >= min) { status = "✓ Projeção de " + fmtPts(est) + " pts, acima do mínimo."; cls = "ok"; }
+        else { status = "⚠ Projeção de " + fmtPts(est) + " pts, faltam " + fmtPts(min - est) + " para o mínimo."; cls = "warn"; }
+        if (min > pts) status += " (o mínimo é maior que o total do bloco)";
+      } else if (k && est != null) { status = "Projeção com seu desempenho atual: " + fmtPts(est) + " de " + fmtPts(pts) + " pts."; }
+      return '<div class="exb-row"><div class="exb-name">' + (k ? escapeHtml(k) : "Sem bloco") + '<small>' + subs.map(s => escapeHtml(s.name)).join(" · ") + '</small></div>' +
+        '<div class="exb-share"><div class="pri-bar"><i style="width:' + Math.round(pts / totalPts * 100) + '%"></i></div><span>' + q + ' questões · ' + fmtPts(pts) + ' pts · ' + Math.round(pts / totalPts * 100) + '%</span></div>' +
+        '<div class="exb-min">' + (k ? '<button type="button" class="btn btn-outline btn-small" data-exb-min="' + escapeHtml(k) + '">' + (min != null ? 'Mínimo: ' + fmtPts(min) + ' pts' : '+ Nota mínima') + '</button>' : '') + '</div>' +
+        (status ? '<div class="exb-status ' + cls + '">' + status + '</div>' : '') + '</div>';
+    }).join("");
+    const semPts = state.subjects.length - withPts.length;
+    host.innerHTML = '<div class="priority-head" style="cursor:default;"><div class="priority-title">Prova e blocos</div><div class="exb-total">' + totalQ + ' questões · ' + fmtPts(totalPts) + ' pontos</div></div>' +
+      '<label class="exb-toggle"><input type="checkbox" id="examPenaltyCheck"' + (state.examPenalty ? ' checked' : '') + '> Prova certo/errado: cada erro anula um acerto (a projeção usa acertos − erros)</label>' +
+      '<div class="exb-list">' + rows + '</div>' +
+      (semPts > 0 ? '<p class="field-hint">' + semPts + (semPts === 1 ? ' matéria ainda sem questões e pontos usa' : ' matérias ainda sem questões e pontos usam') + ' o peso manual ou automático.</p>' : '');
+  }
+  (function initExamBlocks() {
+    const host = document.getElementById("examBlocksCard");
+    if (!host) return;
+    host.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-exb-min]");
+      if (!btn) return;
+      const name = btn.getAttribute("data-exb-min");
+      state.blockMins = state.blockMins || {};
+      const atual = state.blockMins[name] != null ? String(state.blockMins[name]).replace(".", ",") : "";
+      const novo = await promptDialog("Nota mínima exigida no bloco \"" + name + "\", em pontos. Deixe em branco para remover.", atual, { title: "Nota mínima do bloco", confirmLabel: "Salvar" });
+      if (novo === null) return;
+      const n = swParse(novo);
+      if (novo.trim() === "" || !(n > 0)) delete state.blockMins[name]; else state.blockMins[name] = n;
+      save(); renderAll();
+    });
+    host.addEventListener("change", (ev) => {
+      if (ev.target && ev.target.id === "examPenaltyCheck") { state.examPenalty = !!ev.target.checked; save(); renderAll(); }
+    });
+    ["swQuestions", "swPoints"].forEach(id => document.getElementById(id).addEventListener("input", swUpdatePreview));
+    document.getElementById("swSaveBtn").addEventListener("click", saveSubjectWeightModal);
+    document.getElementById("swCancelBtn").addEventListener("click", closeSubjectWeightModal);
+  })();
+
   const PAGE_RENDERERS = {
-    edital: [renderEdital, renderPriorities, renderWelcomeBack],
+    edital: [renderEdital, renderExamBlocks, renderPriorities, renderWelcomeBack],
     concurso: [renderExamInfo],
     estatisticas: [renderEstatisticas],
     historico: [renderHistorico],
     planejamento: [renderSemanal, renderCiclo],
     simulados: [renderSimulados],
-    revisoes: [renderRevisoes, renderFlashcardsSummary],
+    revisoes: [renderRevisoes, renderFlashcardsSummary, renderCaderno],
     jornada: [renderJornada]
   };
   const dirtyPages = new Set(Object.keys(PAGE_RENDERERS));
@@ -5384,6 +5802,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       document.getElementById("rev-" + view).classList.add("active");
       document.getElementById("revTopicosActions").style.display = view === "topicos" ? "flex" : "none";
       if (view === "flashcards") renderFlashcardsSummary();
+      if (view === "caderno") renderCaderno();
     });
   });
 
@@ -6539,7 +6958,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       try { localStorage.setItem(safetyKey, JSON.stringify({ schemaVersion: BACKUP_VERSION, createdAt: Date.now(), data: state })); } catch (e) {}
       const importedState = {
         subjects: parsed.subjects || [], sessions: parsed.sessions || [], cycle: parsed.cycle || [],
-        simulados: parsed.simulados || [], revisions: parsed.revisions || [], schedule: parsed.schedule || [],
+        simulados: parsed.simulados || [], revisions: parsed.revisions || [], caderno: Array.isArray(parsed.caderno) ? parsed.caderno : [], blockMins: (parsed.blockMins && typeof parsed.blockMins === "object") ? parsed.blockMins : {}, examPenalty: parsed.examPenalty === true, schedule: parsed.schedule || [],
         examDate: parsed.examDate || null, examQuestions: parsed.examQuestions || null, examInfo: parsed.examInfo || [],
         planningConfig: Object.assign({ targetPct: 80, minQuestions: 50 }, parsed.planningConfig || {})
       };
@@ -6789,6 +7208,10 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     let examDate = null, examQuestions = null;
     let inInfoBlock = false;
     const errors = [];
+    const blockMins = {};
+    let examPenalty = false;
+    const penalRe = /^ERRO_ANULA_ACERTO\s*:\s*(sim|s|true|yes|1)\b/i;
+    const notaBlocoRe = /^NOTA_MINIMA_BLOCO\s*:\s*(.+?)\s*=\s*([\d.,]+)/i;
     const headerRe = /^\s{0,3}(?:#{1,3}\s+|\*\*\s*)(.+?)(?:\s*\*\*)?\s*$/;
     const pesoRe = /^(.*?)\s*[\(\[]\s*peso\s*[:=]?\s*(\d)\s*[\)\]]\s*$/i;
     const topicRe = /^\s*[-*•–—]\s+(.+?)\s*$/;
@@ -6835,6 +7258,14 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         else if (!semInfoRe.test(value)) errors.push("Linha " + (lineIndex + 1) + ": quantidade de questões não reconhecida (\"" + value + "\").");
         return;
       }
+      if (penalRe.test(metaRaw)) { examPenalty = true; return; }
+      const notaMatch = metaRaw.match(notaBlocoRe);
+      if (notaMatch) {
+        const nv = parseFloat(notaMatch[2].replace(",", "."));
+        if (nv > 0) blockMins[notaMatch[1].trim()] = nv;
+        else errors.push("Linha " + (lineIndex + 1) + ": nota mínima do bloco não reconhecida.");
+        return;
+      }
       if (infoBlockStartRe.test(metaRaw)) { inInfoBlock = true; return; }
 
       if (inInfoBlock) {
@@ -6859,9 +7290,23 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       if (headerMatch) {
         let nome = headerMatch[1].replace(/\*\*|__/g, "").trim();
         if (/^(matérias?|disciplinas?|conteúdo|conteudo|edital)$/i.test(nome)) return;
-        let peso = null;
-        const pesoMatch = nome.match(pesoRe);
-        if (pesoMatch) { nome = pesoMatch[1].trim(); peso = Number(pesoMatch[2]); }
+        let peso = null, questoes = null, pontos = null, bloco = null;
+        const grpMatch = nome.match(/^(.*?)\s*[\(\[]\s*((?:peso|quest[a-zõãç]*|pontos?|bloco)\s*[:=].*?)[\)\]]\s*$/i);
+        if (grpMatch) {
+          nome = grpMatch[1].trim();
+          grpMatch[2].split(/\s*[;,]\s*(?=(?:peso|quest|ponto|bloco)[a-zõãç]*\s*[:=])/i).forEach(part => {
+            const kv = part.match(/^\s*([a-zõãç]+)\s*[:=]\s*(.+?)\s*$/i);
+            if (!kv) return;
+            const k = kv[1].toLowerCase(), v = kv[2];
+            if (k === "peso") { const n = parseInt(v, 10); if (n >= 1) peso = Math.min(5, n); }
+            else if (k.indexOf("quest") === 0) { const n = parseInt(v, 10); if (n > 0) questoes = n; }
+            else if (k.indexOf("ponto") === 0) { const n = parseFloat(v.replace(",", ".")); if (n > 0) pontos = n; }
+            else if (k === "bloco") { bloco = v.replace(/[\)\]]+$/, "").trim() || null; }
+          });
+        } else {
+          const pesoMatch = nome.match(pesoRe);
+          if (pesoMatch) { nome = pesoMatch[1].trim(); peso = Number(pesoMatch[2]); }
+        }
         nome = nome.replace(/\s*:\s*$/, "").trim();
         if (!nome) {
           errors.push("Linha " + (lineIndex + 1) + ": matéria sem nome.");
@@ -6870,10 +7315,13 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         const existing = materias.find(m => namesMatch(m.nome, nome));
         if (existing) {
           if (peso != null && (existing.peso == null || peso > existing.peso)) existing.peso = peso;
+          if (questoes && !existing.questoes) existing.questoes = questoes;
+          if (pontos && !existing.pontos) existing.pontos = pontos;
+          if (bloco && !existing.bloco) existing.bloco = bloco;
           current = existing;
           errors.push('Matéria repetida na resposta; os tópicos serão consolidados em "' + nome + '".');
         } else {
-          current = { nome, peso, topicos: [] };
+          current = { nome, peso, questoes, pontos, bloco, topicos: [] };
           materias.push(current);
         }
         return;
@@ -6897,8 +7345,8 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       }
     });
 
-    const valid = materias.filter(m => m.nome && m.topicos.length > 0);
-    materias.filter(m => m.nome && !m.topicos.length).forEach(m => errors.push('Matéria "' + m.nome + '" não possui tópicos.'));
+    const valid = materias.filter(m => m.nome && (m.topicos.length > 0 || m.questoes || m.bloco));
+    materias.filter(m => m.nome && !m.topicos.length && !(m.questoes || m.bloco)).forEach(m => errors.push('Matéria "' + m.nome + '" não possui tópicos.'));
 
     valid.forEach(m => {
       const seenTopics = new Set();
@@ -6914,10 +7362,12 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       });
     });
 
-    return { materias: valid.filter(m => m.topicos.length), examDate, examQuestions, examInfo, errors };
+    return { materias: valid, examDate, examQuestions, examInfo, blockMins, examPenalty, errors };
   }
 
   let pendingImportExam = { date: null, questions: null, info: [] };
+  let pendingImportBlockMins = {};
+  let pendingImportPenalty = false;
 
   function getImportDuplicates(materias) {
     let existingSubjects = 0, existingTopics = 0;
@@ -6947,6 +7397,8 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const parsed = parseAiResponse(raw);
     const materias = parsed.materias;
     pendingImportExam = { date: parsed.examDate, questions: parsed.examQuestions, info: parsed.examInfo || [] };
+    pendingImportBlockMins = parsed.blockMins || {};
+    pendingImportPenalty = !!parsed.examPenalty;
 
     if (materias.length === 0) {
       importStatus.className = "import-status error";
@@ -6972,6 +7424,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         (duplicates.existingTopics ? '<span class="import-summary-badge"><strong>' + duplicates.existingTopics + '</strong> tópicos já existentes</span>' : '') +
       '</div>' +
       (errors.length ? '<div class="import-warning"><strong>Atenção:</strong> encontrei ' + errors.length + ' aviso(s). Itens válidos continuam disponíveis na prévia.</div>' : '') +
+      (Object.keys(pendingImportBlockMins).length ? '<div class="field-hint" style="margin:0 0 10px;">Notas mínimas por bloco: ' + Object.keys(pendingImportBlockMins).map(k => escapeHtml(k) + ' = ' + fmtPts(pendingImportBlockMins[k]) + ' pts').join(' · ') + '</div>' : '') +
       '<div style="font-size:13px;font-weight:600;margin-bottom:8px;">Prévia da importação</div>' +
       materias.map((m, i) =>
         '<div class="result-row" style="display:block;">' +
@@ -6980,8 +7433,10 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
             '<div class="result-info">' +
               '<div class="result-name">' + escapeHtml(m.nome || "Sem nome") +
                 (m.peso != null ? ' <span class="weight-badge" style="cursor:default;">Peso ' + m.peso + '</span>' : '') +
+                (m.questoes && m.pontos ? ' <span class="weight-badge" style="cursor:default;">' + m.questoes + ' questões × ' + fmtPts(m.pontos) + (m.pontos === 1 ? ' ponto' : ' pontos') + '</span>' : '') +
+                (m.bloco ? ' <span class="weight-badge" style="cursor:default;">' + escapeHtml(m.bloco) + '</span>' : '') +
               '</div>' +
-              '<div class="result-topics">' + m.topicos.length + ' tópicos' +
+              '<div class="result-topics">' + (m.topicos.length ? m.topicos.length + ' tópicos' : 'somente pontuação e bloco') +
                 (state.subjects.some(s => namesMatch(s.name, m.nome)) ? ' · matéria já existe' : ' · nova matéria') +
               '</div>' +
             '</div>' +
@@ -7034,7 +7489,8 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         return;
       }
 
-      let createdSubjects = 0, createdTopics = 0, skippedTopics = 0;
+      let createdSubjects = 0, createdTopics = 0, skippedTopics = 0, pointsApplied = 0;
+      const dataSkipped = [];
       const targetWasNew = document.getElementById("importDestNew").checked;
       const asReference = !importUpdateMode && document.getElementById("importPreEditalCheck").checked;
       const refLabelInput = document.getElementById("importRefLabel").value.trim();
@@ -7060,17 +7516,20 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         const m = materias[idx];
         if (!m) return;
         const selectedTopicChecks = Array.from(importResults.querySelectorAll('[data-import-topic][data-import-idx="' + idx + '"]:checked'));
-        if (!selectedTopicChecks.length) return;
+        if (!selectedTopicChecks.length && (m.topicos || []).length) return;
 
         const selectedTopicIndexes = new Set(selectedTopicChecks.map(el => Number(el.getAttribute("data-import-topic"))));
         const nome = (m.nome || "Sem nome").trim();
         let subject = state.subjects.find(s => namesMatch(s.name, nome));
+        if (!subject && !(m.topicos || []).length) { dataSkipped.push(nome); return; }
         if (!subject) {
           subject = { id: uid(), name: nome, weight: null, topics: [] };
           state.subjects.push(subject);
           createdSubjects++;
         }
         if (m.peso != null) subject.weight = m.peso;
+        if (m.questoes > 0 && m.pontos > 0) { subject.questions = m.questoes; subject.pointsPerQuestion = m.pontos; pointsApplied++; }
+        if (m.bloco) subject.block = m.bloco;
         (m.topicos || []).forEach((topicName, ti) => {
           if (!selectedTopicIndexes.has(ti)) return;
           const nomeTopico = String(topicName).trim();
@@ -7107,6 +7566,11 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         });
       }
 
+      if (pendingImportPenalty) state.examPenalty = true;
+      if (pendingImportBlockMins && Object.keys(pendingImportBlockMins).length) {
+        state.blockMins = state.blockMins || {};
+        Object.keys(pendingImportBlockMins).forEach(k => { state.blockMins[k] = pendingImportBlockMins[k]; });
+      }
       save();
       renderAll();
       renderExamCountdown();
@@ -7115,6 +7579,8 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       let doneMsg = targetWasNew ? "Edital criado e importação concluída." : "Importação concluída.";
       doneMsg += " " + createdSubjects + " matéria(s) e " + createdTopics + " tópico(s) adicionados.";
       if (skippedTopics) doneMsg += " " + skippedTopics + " tópico(s) já existente(s) foram mantidos.";
+      if (pointsApplied) doneMsg += " Questões e pontos aplicados em " + pointsApplied + " matéria(s).";
+      if (dataSkipped.length) doneMsg += " Não encontrei estas matérias para aplicar a pontuação: " + dataSkipped.join(", ") + ".";
       if (asReference) doneMsg += " Modo pré-edital ativado: a data da prova do edital de referência não foi aplicada.";
       else if (pendingImportExam.date) doneMsg += " Data da prova salva.";
       if (updateSummary) doneMsg += " Novo edital aplicado: " + updateSummary.kept + " tópico(s) mantido(s) com o progresso, " + updateSummary.created + " novo(s) e " + updateSummary.outdated + " fora do novo edital.";
