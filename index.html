@@ -1183,6 +1183,21 @@
   .exb-toggle input{margin-top:2px;accent-color:var(--accent)}
   @media (max-width:700px){.exb-row{grid-template-columns:1fr}}
 
+  /* ===== Planejamento: dia de hoje em destaque (maior que os vizinhos) ===== */
+  @media (min-width:1025px){
+    .week-grid{display:flex;align-items:stretch;padding:16px 0;border-radius:var(--r)}
+    .week-day{flex:1 1 0;min-width:0;transition:box-shadow .2s ease,border-color .2s ease}
+    .week-day{padding:8px 6px;overflow-wrap:break-word;word-break:normal}
+    .week-block .wb-name,.hist-block .hb-name{word-break:normal;overflow-wrap:break-word}
+    .hist-block{flex-wrap:wrap;row-gap:2px}
+    .hist-block .hb-name{flex:1 1 56px;min-width:0}
+    .hist-block .hb-time{margin-left:auto}
+    .week-day.is-today{flex:1.45 1 0;margin:-16px 0;padding:26px 10px;position:relative;z-index:2;background:var(--paper-raised);border:1px solid var(--accent);border-radius:var(--r);box-shadow:var(--shadow-2)}
+    .week-day.is-today .week-day-dow{color:var(--accent);font-weight:800}
+    .week-day.is-today .week-day-num{font-size:30px;line-height:1.1}
+    [data-theme="dark"] .week-day.is-today{background:var(--paper-raised)}
+  }
+
 </style>
 <script>
 (function(){
