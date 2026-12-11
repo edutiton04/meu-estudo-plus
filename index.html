@@ -1198,6 +1198,11 @@
     [data-theme="dark"] .week-day.is-today{background:var(--paper-raised)}
   }
 
+  .exb-line{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 14px;margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper-raised);font-size:13px;color:var(--ink-soft)}
+  .exb-line strong{color:var(--ink)}
+  .exb-line-warn{color:var(--danger);font-weight:700}
+  .exb-line .btn{margin-left:auto}
+
 </style>
 <script>
 (function(){
@@ -1445,7 +1450,7 @@
       <div class="edital-progress-bar"><div class="edital-progress-fill" id="editalProgressFill" style="width:0%;"></div></div>
       <span class="edital-progress-pct" id="editalProgressPct">0%</span>
     </div>
-    <div class="card" id="examBlocksCard" style="display:none;margin-bottom:16px;"></div>
+    <div class="exb-line" id="examBlocksLine" style="display:none;"></div>
     <div class="card priority-card" id="priorityCard">
       <div class="priority-head" id="priorityHead" style="cursor:pointer;">
         <div class="priority-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Central de Prioridades</div>
@@ -1548,6 +1553,8 @@
         <div id="forgottenList"></div>
       </div>
     </div>
+
+    <div class="card" id="examBlocksCard" style="display:none;margin-bottom:16px;"></div>
 
     <div class="stats-grid">
       <div class="card stat-card">
@@ -5771,10 +5778,30 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.getElementById("swCancelBtn").addEventListener("click", closeSubjectWeightModal);
   })();
 
+  // ---------- Linha compacta "Prova e blocos" no Edital (o card completo fica em Estatísticas) ----------
+  function renderExamBlocksLine() {
+    const line = document.getElementById("examBlocksLine"), card = document.getElementById("examBlocksCard");
+    if (!line) return;
+    if (!card || card.style.display === "none" || !card.querySelector(".exb-row")) { line.style.display = "none"; line.innerHTML = ""; return; }
+    const total = (card.querySelector(".exb-total") || {}).textContent || "";
+    const blocks = card.querySelectorAll(".exb-row").length;
+    const warn = card.querySelectorAll(".exb-status.warn").length;
+    line.style.display = "";
+    line.innerHTML = '<span class="exb-line-main"><strong>Prova:</strong> ' + total + ' · ' + blocks + (blocks === 1 ? ' bloco' : ' blocos') + '</span>' +
+      (warn ? '<span class="exb-line-warn">⚠ ' + warn + (warn === 1 ? ' bloco abaixo do mínimo' : ' blocos abaixo do mínimo') + '</span>' : '') +
+      '<button type="button" class="btn btn-outline btn-small" id="examBlocksGoBtn">Ver em Estatísticas →</button>';
+  }
+  document.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.id === "examBlocksGoBtn") {
+      const nav = document.querySelector('nav.tabs button[data-page="estatisticas"]');
+      if (nav) nav.click();
+    }
+  });
+
   const PAGE_RENDERERS = {
-    edital: [renderEdital, renderExamBlocks, renderPriorities, renderWelcomeBack],
+    edital: [renderEdital, renderExamBlocks, renderExamBlocksLine, renderPriorities, renderWelcomeBack],
     concurso: [renderExamInfo],
-    estatisticas: [renderEstatisticas],
+    estatisticas: [renderEstatisticas, renderExamBlocks],
     historico: [renderHistorico],
     planejamento: [renderSemanal, renderCiclo],
     simulados: [renderSimulados],
@@ -7892,39 +7919,26 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   // pra virar um pequeno ritual ao abrir a plataforma.
   const MOTIVATIONAL_QUOTES = [
     { text: "Somos aquilo que fazemos repetidamente. A excelência, portanto, não é um ato, mas um hábito.", author: "Will Durant" },
+    { text: "A vida não examinada não vale a pena ser vivida.", author: "Sócrates" },
+    { text: "As raízes da educação são amargas, mas o fruto é doce.", author: "Aristóteles" },
+    { text: "O começo é a parte mais importante de qualquer trabalho.", author: "Platão" },
+    { text: "Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.", author: "Sêneca" },
+    { text: "Enquanto vivemos, continuemos aprendendo a viver.", author: "Sêneca" },
+    { text: "O que impede a ação a promove; o que está no caminho se torna o caminho.", author: "Marco Aurélio" },
+    { text: "Não são as coisas que perturbam os homens, mas as opiniões que eles têm sobre elas.", author: "Epicteto" },
+    { text: "Atreve-te a saber! Tem a coragem de usar o teu próprio entendimento.", author: "Immanuel Kant" },
+    { text: "Aprender sem pensar é inútil; pensar sem aprender é perigoso.", author: "Confúcio" },
+    { text: "Uma jornada de mil milhas começa com um único passo.", author: "Lao-Tsé" },
+    { text: "Quem tem um porquê para viver suporta quase qualquer como.", author: "Friedrich Nietzsche" },
+    { text: "Conhecimento é poder.", author: "Francis Bacon" },
+    { text: "Saber de cor não é saber.", author: "Montaigne" },
+    { text: "Não basta ter bom espírito; o principal é aplicá-lo bem.", author: "René Descartes" },
+    { text: "A mente não é um vaso a ser preenchido, mas um fogo a ser aceso.", author: "Plutarco" },
+    { text: "Nada de grandioso se realizou sem entusiasmo.", author: "Ralph Waldo Emerson" },
+    { text: "A luta em direção ao cume basta para preencher um coração de homem. É preciso imaginar Sísifo feliz.", author: "Albert Camus" },
+    { text: "A formação da capacidade de atenção é o verdadeiro objetivo e quase o único interesse dos estudos.", author: "Simone Weil" },
+    { text: "A educação é um processo de viver, e não uma preparação para a vida futura.", author: "John Dewey" },
     { text: "Se a educação sozinha não transforma a sociedade, sem ela tampouco a sociedade muda.", author: "Paulo Freire" },
-    { text: "Não importa o quão devagar você vá, desde que não pare.", author: "Confúcio" },
-    { text: "Tudo parece impossível até que seja feito.", author: "Nelson Mandela" },
-    { text: "Nada na vida deve ser temido, apenas compreendido. Agora é hora de compreender mais, para temer menos.", author: "Marie Curie" },
-    { text: "Água mole em pedra dura, tanto bate até que fura.", author: "Provérbio popular" },
-    { text: "De grão em grão, a galinha enche o papo.", author: "Provérbio popular" },
-    { text: "A persistência realiza o impossível.", author: "Provérbio chinês" },
-    { text: "A educação é o passaporte para o futuro, pois o amanhã pertence àqueles que se preparam hoje.", author: "Malcolm X" },
-    { text: "Um tópico por vez, um dia por vez. A aprovação se constrói assim.", author: "Meu Estudo Plus" },
-    { text: "Estudar hoje é um favor que você faz ao seu eu do dia da prova.", author: "Meu Estudo Plus" },
-    { text: "Não espere vontade: comece pequeno e a motivação chega depois.", author: "Meu Estudo Plus" },
-    { text: "Revisar é o que transforma o que você leu no que você sabe.", author: "Meu Estudo Plus" },
-    { text: "O descanso também faz parte do plano: mente cansada não grava.", author: "Meu Estudo Plus" },
-    { text: "Só sei que nada sei.", author: "Sócrates" },
-    { text: "A educação é a arma mais poderosa que você pode usar para mudar o mundo.", author: "Nelson Mandela" },
-    { text: "Feliz aquele que transfere o que sabe e aprende o que ensina.", author: "Cora Coralina" },
-    { text: "Há uma força motriz mais poderosa que o vapor, a eletricidade e a energia atômica: a vontade.", author: "Albert Einstein" },
-    { text: "A disciplina é a ponte entre metas e realizações.", author: "Jim Rohn" },
-    { text: "Sem pressa, mas sem pausa.", author: "Johann Wolfgang von Goethe" },
-    { text: "A paciência é amarga, mas seu fruto é doce.", author: "Aristóteles" },
-    { text: "O único lugar onde o sucesso vem antes do trabalho é no dicionário.", author: "Vidal Sassoon" },
-    { text: "Ninguém educa ninguém, ninguém se educa sozinho; os homens se educam entre si, mediatizados pelo mundo.", author: "Paulo Freire" },
-    { text: "O que sabemos é uma gota, o que ignoramos é um oceano.", author: "Isaac Newton" },
-    { text: "Quanto mais eu estudo, mais percebo o quanto ainda não sei.", author: "Voltaire" },
-    { text: "A mente que se abre a uma nova ideia jamais volta ao seu tamanho original.", author: "Albert Einstein" },
-    { text: "Educar não é encher um balde, mas acender um fogo.", author: "William Butler Yeats" },
-    { text: "Aprender é a única coisa de que a mente nunca se cansa, nunca tem medo e nunca se arrepende.", author: "Leonardo da Vinci" },
-    { text: "Investir em conhecimento rende sempre os melhores juros.", author: "Benjamin Franklin" },
-    { text: "A vitória sobre si mesmo é a maior das vitórias.", author: "Platão" },
-    { text: "Não é o que fazemos de vez em quando que nos define, mas o que fazemos constantemente.", author: "Aristóteles" },
-    { text: "O sucesso é a soma de pequenos esforços repetidos dia após dia.", author: "Robert Collier" },
-    { text: "Toda grande jornada começa com um único passo.", author: "Lao-Tsé" },
-    { text: "Comece onde você está, use o que você tem, faça o que você pode.", author: "Arthur Ashe" }
   ];
   (function initDailyQuote() {
     const textEl = document.getElementById("quoteStripText");
