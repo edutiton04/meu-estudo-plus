@@ -1203,6 +1203,25 @@
   .exb-line-warn{color:var(--danger);font-weight:700}
   .exb-line .btn{margin-left:auto}
 
+  .plan-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #weekSourceBar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper-raised);font-size:13px}
+  .wk-badge{font-weight:700;padding:3px 10px;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft);font-size:12px;white-space:nowrap}
+  .wk-badge.own{background:var(--accent);color:var(--on-accent)}
+  .wk-info{color:var(--muted);flex:1 1 220px}
+  .wk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .wb-topic{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;opacity:.92;margin-top:3px;font-weight:400;line-height:1.3}
+  .sched-preview{margin:0 0 6px;font-size:13px;line-height:1.5}
+  .sched-preview:empty{display:none}
+  .sip-week{padding:8px 12px;border-radius:var(--r-sm);background:var(--accent-soft);margin-bottom:6px}
+  .sip-warn{padding:8px 12px;border-radius:var(--r-sm);background:rgba(154,107,30,.14);margin-bottom:6px}
+  .sip-err{padding:8px 12px;border-radius:var(--r-sm);background:rgba(165,64,47,.14);margin-bottom:6px}
+
+  @media (min-width:1025px){
+    .week-day:not(:has(.week-block,.rev-block,.hist-block)):not(.is-today){flex:.5 1 0}
+    .week-block{padding:6px 6px;gap:4px}
+    .week-block .wb-name{hyphens:auto}
+  }
+
 </style>
 <script>
 (function(){
@@ -1641,8 +1660,8 @@
 
     <div class="plan-subpage active" id="plan-semanal">
       <div class="edital-head" style="margin-bottom:10px;">
-        <p class="empty-hint" style="margin:0;">O cronograma se repete toda semana. As camadas de Revisões e Histórico mostram o que está agendado e o que você já estudou nos dias reais.</p>
-        <button class="btn btn-outline btn-small" id="openAutoScheduleBtn" style="white-space:nowrap;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Gerar automaticamente</button>
+        <p class="empty-hint" style="margin:0;">Cada semana pode ter o seu próprio cronograma; semanas sem ajuste usam o cronograma padrão. As camadas de Revisões e Histórico mostram o que está agendado e o que você já estudou nos dias reais.</p>
+        <div class="plan-head-actions"><button class="btn btn-outline btn-small" id="openImportScheduleBtn" style="white-space:nowrap;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Importar cronograma</button><button class="btn btn-outline btn-small" id="openAutoScheduleBtn" style="white-space:nowrap;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Gerar automaticamente</button></div>
       </div>
       <div id="planSemanalForgottenBanner"></div>
 
@@ -1654,6 +1673,8 @@
         </div>
         <button class="btn btn-outline btn-small" id="todayWeekBtn">Hoje</button>
       </div>
+
+      <div id="weekSourceBar"></div>
 
       <div class="plan-layout">
         <div class="week-grid" id="weekGrid"></div>
@@ -1693,6 +1714,7 @@
             <label for="scheduleMinutesInput">Minutos</label>
             <input type="number" id="scheduleMinutesInput" placeholder="minutos" min="5" value="60" />
           </div>
+          <div class="field-item"><label for="scheduleScopeSelect">Aplicar a</label><select id="scheduleScopeSelect"><option value="week">Só esta semana</option><option value="all">Todas as semanas (padrão)</option></select></div>
           <button class="btn btn-primary btn-small" id="addScheduleItemBtn">Adicionar</button>
         </div>
       </div>
@@ -2196,6 +2218,22 @@
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="importScheduleOverlay">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-title">Importar cronograma</div>
+    <p class="field-hint">Cole uma linha por bloco, neste formato: <strong>data | matéria | minutos | tópico (opcional)</strong>. A data pode ser AAAA-MM-DD ou DD/MM/AAAA. Cada semana incluída vira uma semana individual, sem mexer nas outras.</p>
+    <div class="field-row">
+      <textarea id="schedImportText" style="min-height:190px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;" placeholder="2026-12-14 | Legislação de Trânsito | 46 | Disposições Preliminares (aulas 01 e 02)&#10;2026-12-14 | Plano de leitura | 30"></textarea>
+    </div>
+    <label class="layer-check" style="margin:0 0 12px;"><input type="checkbox" id="schedImportReplace" checked> Substituir os blocos das semanas incluídas (desmarque para somar aos que já existem)</label>
+    <div id="schedImportPreview" class="sched-preview"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="schedImportCancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-outline" id="schedImportAnalyzeBtn">Analisar</button>
+      <button type="button" class="btn btn-primary" id="schedImportConfirmBtn" disabled>Importar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="dialogOverlay">
   <div class="modal-box" id="dialogBox">
     <h2 class="modal-title" id="dialogTitle">Confirmar</h2>
@@ -2657,7 +2695,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     return "pct-bad";
   }
 
-  let state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+  let state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, weekPlans: {}, schedule: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
   let running = null; // { startedAt }
   let tickInterval = null;
   let editingSessionId = null;
@@ -3017,7 +3055,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     }
   }
   function loadActiveProfileData() {
-    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, weekPlans: {}, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
     try {
       const raw = localStorage.getItem(profileDataKey(activeProfileId));
       if (raw) {
@@ -3035,6 +3073,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         state.caderno = Array.isArray(parsed.caderno) ? parsed.caderno : [];
         state.blockMins = (parsed.blockMins && typeof parsed.blockMins === "object" && !Array.isArray(parsed.blockMins)) ? parsed.blockMins : {};
         state.examPenalty = parsed.examPenalty === true;
+        state.weekPlans = (parsed.weekPlans && typeof parsed.weekPlans === "object" && !Array.isArray(parsed.weekPlans)) ? parsed.weekPlans : {};
         state.schedule = parsed.schedule || [];
         state.examDate = parsed.examDate || null;
         state.examQuestions = parsed.examQuestions || null;
@@ -3165,7 +3204,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const id = uid();
     profiles.push({ id: id, name: name, type: OBJECTIVE_TYPES[type] ? type : "concurso" });
     activeProfileId = id;
-    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
+    state = { subjects: [], sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, weekPlans: {}, schedule: [], examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 } };
     saveProfilesList();
     save();
     return id;
@@ -3474,7 +3513,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       }) : []
     }));
     const newState = {
-      subjects: newSubjects, sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, schedule: [],
+      subjects: newSubjects, sessions: [], cycle: [], simulados: [], revisions: [], caderno: [], blockMins: {}, examPenalty: false, weekPlans: {}, schedule: [],
       examDate: null, examQuestions: null, examInfo: [], planningConfig: { targetPct: 80, minQuestions: 50 }
     };
     const newId = uid();
@@ -4107,11 +4146,14 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const subjectIndex = state.subjects.indexOf(subject);
     const removedRevisions = state.revisions.filter(r => r.subjectId === subjectId);
     const removedSchedule = state.schedule.filter(x => x.subjectId === subjectId);
+    const removedWeekBlocks = {};
+    Object.keys(weekPlansObj()).forEach(k => { removedWeekBlocks[k] = weekPlansObj()[k].filter(x => x.subjectId === subjectId); });
     const removedCycle = state.cycle.filter(x => x.subjectId === subjectId);
     const profileAtDelete = activeProfileId;
     state.subjects = state.subjects.filter(s => s.id !== subjectId);
     state.revisions = state.revisions.filter(r => r.subjectId !== subjectId);
     state.schedule = state.schedule.filter(x => x.subjectId !== subjectId);
+    Object.keys(weekPlansObj()).forEach(k => { weekPlansObj()[k] = weekPlansObj()[k].filter(x => x.subjectId !== subjectId); });
     state.cycle = state.cycle.filter(x => x.subjectId !== subjectId);
     save(); renderAll();
     showUndoToast('Matéria "' + subject.name + '" excluída.', () => {
@@ -4119,6 +4161,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       state.subjects.splice(Math.min(subjectIndex, state.subjects.length), 0, subject);
       state.revisions = state.revisions.concat(removedRevisions);
       state.schedule = state.schedule.concat(removedSchedule);
+      Object.keys(removedWeekBlocks).forEach(k => { if (Array.isArray(weekPlansObj()[k])) weekPlansObj()[k] = weekPlansObj()[k].concat(removedWeekBlocks[k]); });
       state.cycle = state.cycle.concat(removedCycle);
       save(); renderAll();
     });
@@ -5864,6 +5907,142 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
 
   function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate() + n); return d; }
 
+  // ---------- CRONOGRAMA POR SEMANA (individual) + importação de cronograma ----------
+  function weekPlansObj() { if (!state.weekPlans || typeof state.weekPlans !== "object" || Array.isArray(state.weekPlans)) state.weekPlans = {}; return state.weekPlans; }
+  function curWeekKey() { return todayKey(planWeekStart); }
+  function weekHasOwnPlan(k) { return Array.isArray(weekPlansObj()[k]); }
+  function planBlocksFor(k) { return weekHasOwnPlan(k) ? weekPlansObj()[k] : state.schedule; }
+  function ensureWeekPlan(k) {
+    const wp = weekPlansObj();
+    if (!Array.isArray(wp[k])) wp[k] = state.schedule.map(b => Object.assign({}, b));
+    return wp[k];
+  }
+  function renderWeekSourceBar() {
+    const el = document.getElementById("weekSourceBar");
+    if (!el) return;
+    const k = curWeekKey(), own = weekHasOwnPlan(k), n = planBlocksFor(k).length;
+    el.innerHTML = own
+      ? '<span class="wk-badge own">Semana individual</span><span class="wk-info">' + n + (n === 1 ? ' bloco' : ' blocos') + ' só nesta semana</span>' +
+        '<span class="wk-actions"><button type="button" class="btn btn-outline btn-small" data-wk-act="copy">Copiar para a próxima semana</button>' +
+        '<button type="button" class="btn btn-outline btn-small" data-wk-act="reset">Voltar ao padrão</button>' +
+        '<button type="button" class="btn btn-outline btn-small" data-wk-act="clear">Limpar semana</button></span>'
+      : '<span class="wk-badge">Cronograma padrão</span><span class="wk-info">Repete toda semana. Ao adicionar ou remover um bloco, só esta semana é alterada.</span>' +
+        '<span class="wk-actions"><button type="button" class="btn btn-outline btn-small" data-wk-act="copy">Copiar para a próxima semana</button></span>';
+  }
+  function parseScheduleMinutes(v) {
+    v = String(v || "").trim().toLowerCase();
+    let m = v.match(/^(\d{1,2})\s*h\s*(\d{1,2})?\s*(?:min)?$/);
+    if (m) return Number(m[1]) * 60 + Number(m[2] || 0);
+    m = v.match(/^(\d{1,4})\s*(?:min|m)?$/);
+    return m ? Number(m[1]) : 0;
+  }
+  function parseScheduleDate(v) {
+    v = String(v || "").trim();
+    let m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/), y, mo, d;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else { m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null; d = +m[1]; mo = +m[2]; y = +m[3]; }
+    const dt = new Date(y, mo - 1, d);
+    return (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) ? dt : null;
+  }
+  function findScheduleSubject(name) {
+    const exact = state.subjects.find(s => namesMatch(s.name, name));
+    if (exact) return exact;
+    const q = normalizeForMatch(name);
+    if (q.length < 4) return null;
+    const cands = state.subjects.filter(s => { const n = normalizeForMatch(s.name); return n.indexOf(q) >= 0 || q.indexOf(n) >= 0; });
+    return cands.length === 1 ? cands[0] : null;
+  }
+  function parseScheduleImport(text) {
+    const blocks = [], errors = [], unmatched = new Set();
+    String(text || "").split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line || line.charAt(0) === "#") return;
+      const parts = line.split("|").map(p => p.trim());
+      if (parts.length < 3) { errors.push("Linha " + (i + 1) + ": use data | matéria | minutos | tópico."); return; }
+      const dt = parseScheduleDate(parts[0]);
+      if (!dt) { errors.push("Linha " + (i + 1) + ": data inválida (" + parts[0] + ")."); return; }
+      const minutes = parseScheduleMinutes(parts[2]);
+      if (!(minutes > 0)) { errors.push("Linha " + (i + 1) + ": minutos inválidos (" + parts[2] + ")."); return; }
+      const subj = findScheduleSubject(parts[1]);
+      if (!subj) unmatched.add(parts[1]);
+      blocks.push({ id: uid(), day: dt.getDay(), weekKey: todayKey(getWeekStart(dt)), subjectId: subj ? subj.id : null, label: subj ? "" : parts[1], topic: parts.slice(3).join(" | "), minutes: minutes });
+    });
+    return { blocks: blocks, errors: errors, unmatched: Array.from(unmatched) };
+  }
+  let schedImportParsed = null;
+  (function initWeekPlans() {
+    const bar = document.getElementById("weekSourceBar");
+    if (!bar) return;
+    bar.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-wk-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-wk-act"), k = curWeekKey(), wp = weekPlansObj();
+      if (act === "copy") {
+        const nextKey = todayKey(addDays(planWeekStart, 7));
+        if (weekHasOwnPlan(nextKey)) {
+          const ok = await confirmDialog("A próxima semana já tem blocos individuais. Substituir pelos desta semana?", { danger: true, confirmLabel: "Substituir" });
+          if (!ok) return;
+        }
+        wp[nextKey] = planBlocksFor(k).map(b => Object.assign({}, b, { id: uid() }));
+        save(); renderSemanal();
+        alert("Semana copiada com sucesso para a próxima.");
+      } else if (act === "reset") {
+        const ok = await confirmDialog("Esta semana voltará a usar o cronograma padrão e os blocos individuais serão removidos.", { danger: true, confirmLabel: "Voltar ao padrão" });
+        if (ok) { delete wp[k]; save(); renderSemanal(); }
+      } else if (act === "clear") {
+        const ok = await confirmDialog("Remover todos os blocos desta semana? As outras semanas não mudam.", { danger: true, confirmLabel: "Limpar" });
+        if (ok) { wp[k] = []; save(); renderSemanal(); }
+      }
+    });
+    const ov = document.getElementById("importScheduleOverlay");
+    const confirmBtn = document.getElementById("schedImportConfirmBtn");
+    document.getElementById("openImportScheduleBtn").addEventListener("click", () => {
+      schedImportParsed = null; confirmBtn.disabled = true;
+      document.getElementById("schedImportText").value = "";
+      document.getElementById("schedImportPreview").innerHTML = "";
+      ov.classList.add("open");
+      setTimeout(() => document.getElementById("schedImportText").focus(), 0);
+    });
+    document.getElementById("schedImportCancelBtn").addEventListener("click", () => ov.classList.remove("open"));
+    document.getElementById("schedImportText").addEventListener("input", () => { confirmBtn.disabled = true; schedImportParsed = null; });
+    document.getElementById("schedImportAnalyzeBtn").addEventListener("click", () => {
+      const p = parseScheduleImport(document.getElementById("schedImportText").value);
+      schedImportParsed = p;
+      const byWeek = {};
+      p.blocks.forEach(b => { const w = byWeek[b.weekKey] = byWeek[b.weekKey] || { n: 0, min: 0 }; w.n++; w.min += b.minutes; });
+      let html = "";
+      Object.keys(byWeek).sort().forEach(k => {
+        const parts = k.split("-").map(Number), start = new Date(parts[0], parts[1] - 1, parts[2]), end = addDays(start, 6);
+        html += '<div class="sip-week"><strong>Semana de ' + start.getDate() + '/' + (start.getMonth() + 1) + ' a ' + end.getDate() + '/' + (end.getMonth() + 1) + '</strong> · ' + byWeek[k].n + ' blocos · ' + fmtHoursLong(byWeek[k].min * 60) + (weekHasOwnPlan(k) ? ' <em>(já tem blocos individuais)</em>' : '') + '</div>';
+      });
+      if (p.unmatched.length) html += '<div class="sip-warn">Sem matéria correspondente no seu edital (viram bloco só com texto): ' + p.unmatched.map(escapeHtml).join(", ") + '.</div>';
+      if (p.errors.length) html += '<div class="sip-err">' + p.errors.slice(0, 6).map(escapeHtml).join("<br>") + (p.errors.length > 6 ? "<br>…" : "") + '</div>';
+      if (!p.blocks.length) html += '<div class="sip-err">Nenhum bloco válido encontrado.</div>';
+      document.getElementById("schedImportPreview").innerHTML = html;
+      confirmBtn.disabled = !p.blocks.length;
+    });
+    confirmBtn.addEventListener("click", () => {
+      if (!schedImportParsed || !schedImportParsed.blocks.length) return;
+      const replace = document.getElementById("schedImportReplace").checked, byWeek = {};
+      schedImportParsed.blocks.forEach(b => {
+        const nb = { id: b.id, day: b.day, subjectId: b.subjectId, minutes: b.minutes };
+        if (b.label) nb.label = b.label;
+        if (b.topic) nb.topic = b.topic;
+        (byWeek[b.weekKey] = byWeek[b.weekKey] || []).push(nb);
+      });
+      const wp = weekPlansObj();
+      Object.keys(byWeek).forEach(k => { wp[k] = replace ? byWeek[k] : ensureWeekPlan(k).concat(byWeek[k]); });
+      const first = Object.keys(byWeek).sort()[0].split("-").map(Number);
+      planWeekStart = new Date(first[0], first[1] - 1, first[2]);
+      miniCalMonth = new Date(planWeekStart.getFullYear(), planWeekStart.getMonth(), 1);
+      const total = schedImportParsed.blocks.length;
+      schedImportParsed = null; confirmBtn.disabled = true;
+      ov.classList.remove("open");
+      save(); renderSemanal();
+      alert("Cronograma importado com sucesso: " + total + " blocos em " + Object.keys(byWeek).length + (Object.keys(byWeek).length === 1 ? " semana." : " semanas."));
+    });
+  })();
+
   function renderSemanal() {
     const select = document.getElementById("scheduleSubjectSelect");
     populateSubjectSelect(select, select.value);
@@ -5904,15 +6083,17 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         }
 
         if (layerState.cronograma) {
-          const blocks = state.schedule.filter(b => b.day === day);
+          const blocks = planBlocksFor(curWeekKey()).filter(b => b.day === day);
           if (blocks.length) {
             sections += '<div class="week-section-label">Cronograma</div>' + blocks.map(b => {
               const subject = state.subjects.find(s => s.id === b.subjectId);
-              if (!subject) return "";
-              const color = subjectColor(subject);
-              const badges = subjectPlanningBadges(subject);
-              return '<div class="week-block" style="background:' + color + ';" title="' + escapeHtml(subject.name) + (badges.forgotten ? " — esquecida (" + badges.daysLabel + ")" : "") + '">' +
-                '<div class="wb-main"><span class="wb-name">' + escapeHtml(subject.name) + '</span><span class="wb-time">' + b.minutes + 'min</span></div>' +
+              if (!subject && !b.label) return "";
+              const color = subject ? subjectColor(subject) : "#8A7A6A";
+              const badges = subject ? subjectPlanningBadges(subject) : { forgotten: false, daysLabel: "" };
+              const nm = subject ? subject.name : b.label;
+              return '<div class="week-block" style="background:' + color + ';" title="' + escapeHtml(nm + (b.topic ? " — " + b.topic : "")) + (badges.forgotten ? " — esquecida (" + badges.daysLabel + ")" : "") + '">' +
+                '<div class="wb-main"><span class="wb-name">' + escapeHtml(nm) + '</span><span class="wb-time">' + b.minutes + 'min</span>' +
+                (b.topic ? '<span class="wb-topic">' + escapeHtml(b.topic) + '</span>' : '') + '</div>' +
                 (badges.forgotten ? '<span class="wb-forgotten-flag" title="Matéria esquecida — ' + escapeHtml(badges.daysLabel) + '">&#9203;</span>' : '') +
                 '<span class="wb-del" data-del-schedule="' + b.id + '">&times;</span>' +
               '</div>';
@@ -5939,17 +6120,19 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
 
       grid.querySelectorAll("[data-del-schedule]").forEach(el => {
         el.addEventListener("click", () => {
-          state.schedule = state.schedule.filter(b => b.id !== el.getAttribute("data-del-schedule"));
+          const k = curWeekKey(), delId = el.getAttribute("data-del-schedule");
+          weekPlansObj()[k] = ensureWeekPlan(k).filter(b => b.id !== delId);
           save(); renderSemanal();
         });
       });
     }
 
-    const scheduledSubjectIds = new Set(state.schedule.map(b => b.subjectId));
+    renderWeekSourceBar();
+    const scheduledSubjectIds = new Set(planBlocksFor(curWeekKey()).map(b => b.subjectId));
     renderPlanForgottenBanner("planSemanalForgottenBanner", scheduledSubjectIds, (subjectId) => {
-      state.schedule.push({ id: uid(), day: new Date().getDay(), subjectId: subjectId, minutes: 60 });
+      ensureWeekPlan(curWeekKey()).push({ id: uid(), day: new Date().getDay(), subjectId: subjectId, minutes: 60 });
       save(); renderSemanal();
-      showUndoToast("Adicionada ao cronograma de hoje (60min) — ajuste o dia/tempo se quiser.", null);
+      showUndoToast("Adicionada a esta semana (60min) — ajuste o dia/tempo se quiser.", null);
     });
 
     renderMiniCalendar();
@@ -6017,7 +6200,9 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const subjectId = document.getElementById("scheduleSubjectSelect").value;
     const minutes = Number(document.getElementById("scheduleMinutesInput").value) || 60;
     if (!subjectId) return;
-    state.schedule.push({ id: uid(), day: day, subjectId: subjectId, minutes: minutes });
+    const scopeSel = document.getElementById("scheduleScopeSelect");
+    const nb = { id: uid(), day: day, subjectId: subjectId, minutes: minutes };
+    if (scopeSel && scopeSel.value === "all") state.schedule.push(nb); else ensureWeekPlan(curWeekKey()).push(nb);
     save(); renderSemanal();
   });
 
@@ -6127,7 +6312,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const minutesPerDay = Number(document.getElementById("autoScheduleMinutesInput").value) || 60;
     const blocksPerDay = Math.max(1, Math.min(5, Number(document.getElementById("autoScheduleBlocksInput").value) || 2));
     if (state.schedule.length > 0) {
-      const ok = await confirmDialog("Isso vai substituir o cronograma semanal atual pelo gerado automaticamente. Continuar?", { danger: true, confirmLabel: "Substituir" });
+      const ok = await confirmDialog("Isso vai substituir o cronograma padrão (as semanas individuais não mudam) pelo gerado automaticamente. Continuar?", { danger: true, confirmLabel: "Substituir" });
       if (!ok) return;
     }
 
@@ -7000,7 +7185,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       try { localStorage.setItem(safetyKey, JSON.stringify({ schemaVersion: BACKUP_VERSION, createdAt: Date.now(), data: state })); } catch (e) {}
       const importedState = {
         subjects: parsed.subjects || [], sessions: parsed.sessions || [], cycle: parsed.cycle || [],
-        simulados: parsed.simulados || [], revisions: parsed.revisions || [], caderno: Array.isArray(parsed.caderno) ? parsed.caderno : [], blockMins: (parsed.blockMins && typeof parsed.blockMins === "object") ? parsed.blockMins : {}, examPenalty: parsed.examPenalty === true, schedule: parsed.schedule || [],
+        simulados: parsed.simulados || [], revisions: parsed.revisions || [], caderno: Array.isArray(parsed.caderno) ? parsed.caderno : [], blockMins: (parsed.blockMins && typeof parsed.blockMins === "object") ? parsed.blockMins : {}, examPenalty: parsed.examPenalty === true, weekPlans: (parsed.weekPlans && typeof parsed.weekPlans === "object") ? parsed.weekPlans : {}, schedule: parsed.schedule || [],
         examDate: parsed.examDate || null, examQuestions: parsed.examQuestions || null, examInfo: parsed.examInfo || [],
         planningConfig: Object.assign({ targetPct: 80, minQuestions: 50 }, parsed.planningConfig || {})
       };
