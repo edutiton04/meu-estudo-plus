@@ -1222,6 +1222,25 @@
     .week-block .wb-name{hyphens:auto}
   }
 
+
+  /* ---- Estudo com várias matérias ---- */
+  .extra-row { border: 1px solid var(--line-strong); border-radius: var(--r); padding: 12px; margin-bottom: 10px; background: var(--paper-deep); }
+  .extra-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .extra-row .field-row { margin-bottom: 8px; }
+  .hist-group { border: 1px solid var(--line-strong); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+  .hist-group-head { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--line); background: var(--paper-deep); }
+  .hist-group-total { margin-left: auto; font-weight: 500; color: var(--muted); font-family: var(--mono); }
+  .hist-group .hist-entry { border: none; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; box-shadow: none; }
+  .hist-group .hist-entry:last-child { border-bottom: none; }
+  .timer-current { font-size: 13px; font-weight: 600; color: var(--ink); margin: -8px 0 14px; }
+  .timer-switch-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .timer-switch-panel { text-align: left; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 12px; margin: 0 0 12px; }
+  .timer-switch-panel .field-label { display: block; margin: 8px 0 4px; }
+  .timer-switch-panel .field-label:first-child { margin-top: 0; }
+  .timer-seg-list { margin: 0 0 12px; }
+  .timer-seg-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); padding: 5px 0; border-bottom: 1px dashed var(--line); text-align: left; }
+  .timer-seg-row span:last-child { font-family: var(--mono); white-space: nowrap; }
+  .timer-card.focus-mode .timer-seg-list { display: none !important; }
 </style>
 <script>
 (function(){
@@ -1908,6 +1927,7 @@
       </div>
       <div id="pomoPhaseBadge" class="timer-phase-badge work" style="display:none;">Foco</div>
       <p class="timer-tagline" id="timerRunningTagline">Em andamento — pause ou finalize quando quiser.</p>
+      <div class="timer-current" id="timerCurrentInfo"></div>
       <div class="timer-progress-label" id="timerProgressLabel">00h00 / 01h00</div>
       <div class="timer-progress-track"><div class="timer-progress-fill" id="timerProgressFill" style="width:0%;"></div></div>
       <div class="timer-big-display" id="timerBigDisplay">00:00:00</div>
@@ -1915,7 +1935,27 @@
         <button class="timer-round-btn-lg white" id="timerPauseBtn" aria-label="Pausar/retomar">&#10074;&#10074;</button>
         <button class="timer-round-btn-lg teal" id="timerStopBtnBig" aria-label="Parar e salvar">&#9632;</button>
       </div>
-      <div style="text-align:center;margin:4px 0 10px;"><button type="button" class="btn btn-outline btn-small" id="timerNoteBtn">Anotar algo para revisar</button></div>
+      <div class="timer-switch-row">
+        <button type="button" class="btn btn-outline btn-small" id="timerSwitchBtn">Trocar de matéria</button>
+        <button type="button" class="btn btn-outline btn-small" id="timerNoteBtn">Anotar algo para revisar</button>
+      </div>
+      <div class="timer-switch-panel" id="timerSwitchPanel" style="display:none;">
+        <label class="field-label">Próxima matéria</label>
+        <select id="switchSubjectSelect"></select>
+        <label class="field-label">Tópico <span style="font-weight:400;">(opcional)</span></label>
+        <select id="switchTopicSelect"></select>
+        <label class="field-label">Tipo de estudo</label>
+        <div class="tipo-checks">
+          <label class="tipo-check"><input type="checkbox" class="switchTipoCheck" value="teoria" /> Teoria</label>
+          <label class="tipo-check"><input type="checkbox" class="switchTipoCheck" value="revisao" /> Revisão</label>
+          <label class="tipo-check"><input type="checkbox" class="switchTipoCheck" value="questoes" /> Questões</label>
+        </div>
+        <div class="modal-actions" style="justify-content:center;margin-top:12px;">
+          <button type="button" class="btn btn-outline btn-small" id="switchCancelBtn">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-small" id="switchConfirmBtn">Trocar e continuar</button>
+        </div>
+      </div>
+      <div class="timer-seg-list" id="timerSegList" style="display:none;"></div>
       <p class="timer-add-label" id="freeAddLabel">Adicione mais tempo se quiser continuar estudando:</p>
       <div class="timer-add-row" id="freeAddRow">
         <button type="button" class="timer-add-pill" data-add-min="1">+ 1min</button>
@@ -1959,6 +1999,7 @@
         </div>
       </div>
       <p class="field-hint" id="formTipoSplitHint" style="display:none;margin-top:-6px;">A duração total abaixo será dividida igualmente entre os tipos marcados.</p>
+      <p class="field-hint" id="formTipoFirstHint" style="display:none;margin-top:-6px;">Este tipo vale para a primeira matéria. As outras matérias têm o próprio tipo.</p>
       <div class="field-grid-3 field-row">
         <div>
           <label class="field-label">Duração (min)</label>
@@ -1972,6 +2013,13 @@
           <label class="field-label">Erros</label>
           <input type="number" id="formErradasInput" min="0" value="0" />
         </div>
+      </div>
+      <div class="field-row" id="formExtraRowsWrap" style="display:none;">
+        <label class="field-label">Outras matérias deste estudo</label>
+        <div id="formExtraRows"></div>
+      </div>
+      <div class="field-row" id="formAddRowWrap">
+        <button type="button" class="btn btn-outline btn-small" id="formAddRowBtn">+ Adicionar outra matéria</button>
       </div>
       <div class="field-row">
         <label class="field-label">Dúvidas / anotações (opcional)</label>
@@ -5258,7 +5306,9 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     container.innerHTML = dates.map(date => {
       const entries = byDate[date].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const totalSec = entries.reduce((a, s) => a + (s.seconds || 0), 0);
-      const rows = entries.map((s, idx) => {
+      let rowIdx = 0;
+      const entryHtml = (s) => {
+        const idx = rowIdx++;
         const subject = state.subjects.find(sub => sub.id === s.subjectId);
         const topic = subject ? subject.topics.find(t => t.id === s.topicId) : null;
         const color = subject ? subjectColor(subject) : "#C9C5BA";
@@ -5285,6 +5335,30 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
             '<button class="icon-btn" data-del-session="' + s.id + '" aria-label="Excluir">&#128465;</button>' +
           '</div>' +
         '</div>';
+      };
+      // Registros criados no mesmo estudo (mesmo groupId) aparecem juntos, num bloco com subtotal
+      const seenGroups = {};
+      const rows = entries.map(s => {
+        if (s.groupId) {
+          const members = entries.filter(x => x.groupId === s.groupId);
+          if (members.length > 1) {
+            if (seenGroups[s.groupId]) return "";
+            seenGroups[s.groupId] = true;
+            members.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const subjIds = {};
+            members.forEach(m => { subjIds[m.subjectId || ""] = true; });
+            const nSubj = Object.keys(subjIds).length;
+            const title = nSubj > 1 ? nSubj + " matérias no mesmo estudo" : "Mesmo estudo: " + members.length + " tipos";
+            const groupSec = members.reduce((a, m) => a + (m.seconds || 0), 0);
+            return '<div class="hist-group">' +
+              '<div class="hist-group-head"><span>' + title + '</span>' +
+                '<span class="hist-group-total">' + fmtHMS(groupSec) + '</span>' +
+                '<button class="icon-btn" data-del-group="' + s.groupId + '" data-group-date="' + date + '" title="Excluir o bloco inteiro" aria-label="Excluir o bloco inteiro">&#128465;</button>' +
+              '</div>' + members.map(entryHtml).join("") +
+            '</div>';
+          }
+        }
+        return entryHtml(s);
       }).join("");
       return '<div class="hist-day-header">' + fmtDateLabel(date) + '<span class="hist-day-total">' + fmtHMS(totalSec) + '</span></div>' + rows;
     }).join("");
@@ -5296,6 +5370,20 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       el.addEventListener("click", () => {
         state.sessions = state.sessions.filter(s => s.id !== el.getAttribute("data-del-session"));
         save(); renderAll();
+      });
+    });
+    container.querySelectorAll("[data-del-group]").forEach(el => {
+      el.addEventListener("click", () => {
+        const gid = el.getAttribute("data-del-group");
+        const gdate = el.getAttribute("data-group-date");
+        const removed = state.sessions.filter(s => s.groupId === gid && s.date === gdate);
+        if (!removed.length) return;
+        state.sessions = state.sessions.filter(s => !(s.groupId === gid && s.date === gdate));
+        save(); renderAll();
+        showUndoToast("Bloco excluído (" + removed.length + " registros).", () => {
+          state.sessions = state.sessions.concat(removed);
+          save(); renderAll();
+        });
       });
     });
   }
@@ -6663,6 +6751,89 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     if (selectedId != null) selectEl.value = selectedId;
   }
 
+  // ---------- Várias matérias no mesmo estudo (linhas extras do formulário) ----------
+  function extraRowEls() { return Array.from(document.querySelectorAll("#formExtraRows .extra-row")); }
+  function currentFormTipos() {
+    const t = Array.from(document.querySelectorAll(".formTipoCheck:checked")).map(cb => cb.value);
+    return t.length ? t : ["questoes"];
+  }
+  function refreshExtraRowsUI() {
+    const rows = extraRowEls();
+    rows.forEach((el, i) => { el.querySelector(".extra-row-title").textContent = "Matéria " + (i + 2); });
+    document.getElementById("formExtraRowsWrap").style.display = rows.length ? "block" : "none";
+    document.getElementById("formTipoFirstHint").style.display = rows.length ? "block" : "none";
+  }
+  function setAddRowVisible(visible) {
+    document.getElementById("formAddRowWrap").style.display = visible ? "block" : "none";
+  }
+  function clearExtraRows() {
+    document.getElementById("formExtraRows").innerHTML = "";
+    refreshExtraRowsUI();
+  }
+  function addExtraRow(data) {
+    data = data || {};
+    const row = document.createElement("div");
+    row.className = "extra-row";
+    row.innerHTML =
+      '<div class="extra-row-head"><span class="extra-row-title"></span>' +
+        '<button type="button" class="icon-btn extra-row-remove" aria-label="Remover esta matéria">&#10005;</button></div>' +
+      '<div class="field-row"><label class="field-label">Matéria</label><select class="extraSubjectSelect"></select></div>' +
+      '<div class="field-row"><label class="field-label">Tópico <span style="font-weight:400;color:var(--muted);">(opcional)</span></label><select class="extraTopicSelect"></select></div>' +
+      '<div class="field-row"><label class="field-label">Tipo</label><div class="tipo-checks">' +
+        '<label class="tipo-check"><input type="checkbox" class="extraTipoCheck" value="teoria" /> Teoria</label>' +
+        '<label class="tipo-check"><input type="checkbox" class="extraTipoCheck" value="revisao" /> Revisão</label>' +
+        '<label class="tipo-check"><input type="checkbox" class="extraTipoCheck" value="questoes" /> Questões</label>' +
+      '</div></div>' +
+      '<div class="field-grid-3">' +
+        '<div><label class="field-label">Duração (min)</label><input type="number" class="extraMinutes" min="0" value="0" /></div>' +
+        '<div class="extraQ"><label class="field-label">Acertos</label><input type="number" class="extraCorretas" min="0" value="0" /></div>' +
+        '<div class="extraQ"><label class="field-label">Erros</label><input type="number" class="extraErradas" min="0" value="0" /></div>' +
+      '</div>';
+
+    // Matéria padrão: a primeira que ainda não está em nenhuma linha deste estudo
+    let subjectId = data.subjectId;
+    if (subjectId == null) {
+      const used = [formSubjectSelect.value].concat(extraRowEls().map(el => el.querySelector(".extraSubjectSelect").value));
+      const next = state.subjects.find(s => used.indexOf(s.id) === -1);
+      subjectId = next ? next.id : "";
+    }
+    const subjSel = row.querySelector(".extraSubjectSelect");
+    const topicSel = row.querySelector(".extraTopicSelect");
+    populateSubjectSelect(subjSel, subjectId, true);
+    populateTopicSelect(topicSel, subjSel.value, data.topicId || "", true);
+    subjSel.addEventListener("change", () => populateTopicSelect(topicSel, subjSel.value, "", true));
+
+    const tipos = Array.isArray(data.tipo) && data.tipo.length ? data.tipo : currentFormTipos();
+    const checks = row.querySelectorAll(".extraTipoCheck");
+    const syncQ = () => {
+      const hasQ = Array.from(checks).some(cb => cb.checked && cb.value === "questoes");
+      row.querySelectorAll(".extraQ").forEach(el => { el.style.display = hasQ ? "block" : "none"; });
+    };
+    checks.forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; cb.addEventListener("change", syncQ); });
+    syncQ();
+
+    if (data.minutes) row.querySelector(".extraMinutes").value = data.minutes;
+    row.querySelector(".extra-row-remove").addEventListener("click", () => { row.remove(); refreshExtraRowsUI(); });
+    document.getElementById("formExtraRows").appendChild(row);
+    refreshExtraRowsUI();
+  }
+  function collectExtraRows() {
+    return extraRowEls().map(el => {
+      let tipos = Array.from(el.querySelectorAll(".extraTipoCheck:checked")).map(cb => cb.value);
+      if (!tipos.length) tipos = ["questoes"];
+      return {
+        subjectId: el.querySelector(".extraSubjectSelect").value,
+        topicId: el.querySelector(".extraTopicSelect").value,
+        minutes: Number(el.querySelector(".extraMinutes").value) || 0,
+        corretas: Number(el.querySelector(".extraCorretas").value) || 0,
+        erradas: Number(el.querySelector(".extraErradas").value) || 0,
+        tipos: tipos,
+        notes: ""
+      };
+    }).filter(r => r.minutes > 0 || (r.corretas + r.erradas) > 0);
+  }
+  document.getElementById("formAddRowBtn").addEventListener("click", () => addExtraRow({}));
+
   function setFormTipoChecks(tipos) {
     document.querySelectorAll(".formTipoCheck").forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; });
     updateTipoSplitHint();
@@ -6685,6 +6856,8 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.getElementById("formNotesInput").value = "";
     document.getElementById("formDateInput").value = todayKey();
     setFormTipoChecks(["questoes"]);
+    clearExtraRows();
+    setAddRowVisible(true);
     document.getElementById("sessionModalTitle").textContent = "Adicionar estudo";
 
     if (opts.editId) {
@@ -6692,6 +6865,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       if (s) {
         editingSessionId = s.id;
         document.getElementById("sessionModalTitle").textContent = "Editar estudo";
+        setAddRowVisible(false);
         populateSubjectSelect(formSubjectSelect, s.subjectId || "", true);
         populateTopicSelect(formTopicSelect, s.subjectId, s.topicId || "", true);
         setFormTipoChecks([s.tipo]);
@@ -6707,6 +6881,16 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       populateTopicSelect(formTopicSelect, subjectId, opts.topicId != null ? opts.topicId : "", true);
       if (opts.seconds) document.getElementById("formMinutesInput").value = Math.round(opts.seconds / 60);
       if (opts.tipo) setFormTipoChecks(Array.isArray(opts.tipo) ? opts.tipo : [opts.tipo]);
+      if (opts.segments && opts.segments.length) {
+        // Vindo do cronômetro com troca de matéria: 1º trecho nos campos principais, demais em linhas extras
+        const segs = opts.segments;
+        const segMin = sg => Math.max(1, Math.round(sg.seconds / 60));
+        populateSubjectSelect(formSubjectSelect, segs[0].subjectId || "", true);
+        populateTopicSelect(formTopicSelect, segs[0].subjectId || "", segs[0].topicId || "", true);
+        setFormTipoChecks(segs[0].tipo || ["questoes"]);
+        document.getElementById("formMinutesInput").value = segMin(segs[0]);
+        segs.slice(1).forEach(sg => addExtraRow({ subjectId: sg.subjectId || "", topicId: sg.topicId || "", tipo: sg.tipo, minutes: segMin(sg) }));
+      }
     }
     overlay.classList.add("open");
   }
@@ -6714,6 +6898,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     overlay.classList.remove("open");
     editingSessionId = null;
     pendingTimerSave = null;
+    clearExtraRows();
   }
 
   formSubjectSelect.addEventListener("change", () => {
@@ -6742,32 +6927,46 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     let tipos = Array.from(document.querySelectorAll(".formTipoCheck:checked")).map(cb => cb.value);
     if (tipos.length === 0) tipos = ["questoes"]; // fallback: nenhum tipo marcado
 
-    // Quando mais de um tipo é marcado (ex.: estudou teoria e questões no mesmo bloco),
-    // a duração total é dividida igualmente entre eles e cada tipo vira um registro próprio.
-    const perTypeSeconds = Math.round((totalMinutes / tipos.length) * 60);
+    // Cada matéria (linha) e cada tipo viram um registro próprio. Quando uma linha tem mais de um tipo,
+    // o tempo dela é dividido igualmente entre eles. Registros criados juntos compartilham um groupId.
+    function buildRecord(row, tipo, seconds, noteText, gid, createdAt) {
+      const rec = {
+        id: uid(), subjectId: row.subjectId, topicId: row.topicId, tipo: tipo, date: date,
+        seconds: seconds, corretas: tipo === "questoes" ? row.corretas : 0, erradas: tipo === "questoes" ? row.erradas : 0,
+        notes: noteText, createdAt: createdAt
+      };
+      if (gid) rec.groupId = gid;
+      return rec;
+    }
+    const primary = { subjectId: subjectId, topicId: topicId, minutes: totalMinutes, corretas: corretas, erradas: erradas, tipos: tipos, notes: notes };
 
     if (editingSessionId) {
+      const perTypeSeconds = Math.round((totalMinutes / tipos.length) * 60);
       const s = state.sessions.find(x => x.id === editingSessionId);
+      let gid = (s && s.groupId) || (tipos.length > 1 ? uid() : "");
       if (s) {
         s.subjectId = subjectId; s.topicId = topicId; s.tipo = tipos[0]; s.date = date;
         s.seconds = perTypeSeconds;
         s.corretas = tipos[0] === "questoes" ? corretas : 0;
         s.erradas = tipos[0] === "questoes" ? erradas : 0;
         s.notes = notes;
+        if (gid) s.groupId = gid;
       }
-      tipos.slice(1).forEach(tipo => {
-        state.sessions.push({
-          id: uid(), subjectId: subjectId, topicId: topicId, tipo: tipo, date: date,
-          seconds: perTypeSeconds, corretas: tipo === "questoes" ? corretas : 0, erradas: tipo === "questoes" ? erradas : 0,
-          notes: "", createdAt: Date.now()
-        });
+      const baseTime = Date.now();
+      tipos.slice(1).forEach((tipo, i) => {
+        state.sessions.push(buildRecord(primary, tipo, perTypeSeconds, "", gid, baseTime + i));
       });
     } else {
-      tipos.forEach((tipo, i) => {
-        state.sessions.push({
-          id: uid(), subjectId: subjectId, topicId: topicId, tipo: tipo, date: date,
-          seconds: perTypeSeconds, corretas: tipo === "questoes" ? corretas : 0, erradas: tipo === "questoes" ? erradas : 0,
-          notes: i === 0 ? notes : "", createdAt: Date.now()
+      const rows = [primary].concat(collectExtraRows());
+      const totalRecords = rows.reduce((a, r) => a + r.tipos.length, 0);
+      const gid = totalRecords > 1 ? uid() : "";
+      const baseTime = Date.now();
+      let n = 0;
+      rows.forEach(r => {
+        const perTypeSeconds = Math.round((r.minutes / r.tipos.length) * 60);
+        r.tipos.forEach((tipo, i) => {
+          state.sessions.push(buildRecord(r, tipo, perTypeSeconds, i === 0 ? r.notes : "", gid, baseTime + n));
+          n++;
         });
       });
     }
@@ -6803,6 +7002,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   let timerMode = "free"; // "free" | "pomodoro"
   let timerSeconds = 0;
   let timerTargetSeconds = 3600;
+  let timerSegments = []; // trechos já encerrados ao trocar de matéria: { subjectId, topicId, tipo: [...], seconds }
 
   let pomoConfig = { focus: 25, short: 5, long: 15, cycles: 4 };
   let pomoPhase = "work"; // work | short | long
@@ -6815,13 +7015,14 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   function persistTimerState() {
     if (!activeProfileId) return;
     const snapshot = {
-      timerMode, timerSeconds, timerTargetSeconds, pomoConfig, pomoPhase, pomoCycleCount,
+      timerMode, timerSeconds, timerTargetSeconds, timerSegments, pomoConfig, pomoPhase, pomoCycleCount,
       pomoPhaseElapsed, pomoPhaseTarget, pomoFocusAccumulated, running: running ? { startedAt: running.startedAt } : null,
       subjectId: timerSubjectSelect.value || "", topicId: timerTopicSelect.value || "", tipo: getTimerTipos(), savedAt: Date.now()
     };
     try { localStorage.setItem(timerStateKey(), JSON.stringify(snapshot)); timerStateDirty = false; } catch (e) {}
   }
   function clearPersistedTimerState() {
+    timerSegments = [];
     try { localStorage.removeItem(timerStateKey()); } catch (e) {}
     timerStateDirty = false;
   }
@@ -6836,6 +7037,12 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       timerMode = s.timerMode === "pomodoro" ? "pomodoro" : "free";
       timerSeconds = Number(s.timerSeconds) || 0;
       timerTargetSeconds = Number(s.timerTargetSeconds) || 3600;
+      timerSegments = Array.isArray(s.timerSegments)
+        ? s.timerSegments.filter(sg => sg && Number(sg.seconds) > 0).map(sg => ({
+            subjectId: sg.subjectId || "", topicId: sg.topicId || "",
+            tipo: Array.isArray(sg.tipo) && sg.tipo.length ? sg.tipo : ["questoes"], seconds: Number(sg.seconds)
+          }))
+        : [];
       pomoConfig = Object.assign({ focus: 25, short: 5, long: 15, cycles: 4 }, s.pomoConfig || {});
       pomoPhase = s.pomoPhase || "work";
       pomoCycleCount = Number(s.pomoCycleCount) || 0;
@@ -6984,10 +7191,12 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   }
   function updateTimerRunningDisplay() {
     const elapsed = timerSeconds + (running ? (Date.now() - running.startedAt) / 1000 : 0);
-    document.getElementById("timerBigDisplay").textContent = fmtHMS(elapsed);
+    // Com troca de matéria, o relógio grande mostra o trecho atual; a meta e a barra seguem o total.
+    const shown = Math.max(0, elapsed - segmentsSum());
+    document.getElementById("timerBigDisplay").textContent = fmtHMS(shown);
     const pct = Math.min(100, (elapsed / timerTargetSeconds) * 100);
     document.getElementById("timerProgressFill").style.width = pct + "%";
-    document.getElementById("timerProgressLabel").textContent = fmtHShort(elapsed) + " / " + fmtHShort(timerTargetSeconds);
+    document.getElementById("timerProgressLabel").textContent = (timerSegments.length ? "Total " : "") + fmtHShort(elapsed) + " / " + fmtHShort(timerTargetSeconds);
     fabTimerBtn.classList.toggle("active", elapsed > 0);
   }
   function tickTimer() {
@@ -7023,6 +7232,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       ? "Ciclo Pomodoro em andamento."
       : "Em andamento — pause ou finalize quando quiser.";
     applyFocusModeUI();
+    renderTimerSegments();
     if (isPomo) { updatePomoBadge(); updatePomoCycleInfo(); updatePomodoroDisplay(); }
     else updateTimerRunningDisplay();
   }
@@ -7066,6 +7276,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
       } catch (e) {}
     }
+    timerSegments = [];
     running = { startedAt: Date.now() };
     persistTimerState();
     document.getElementById("timerPauseBtn").innerHTML = "&#10074;&#10074;";
@@ -7111,6 +7322,12 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       const currentPhaseElapsed = pomoPhaseElapsed + (running ? (Date.now() - running.startedAt) / 1000 : 0);
       total = pomoFocusAccumulated + (pomoPhase === "work" ? currentPhaseElapsed : 0);
     }
+    // Trechos por matéria: os já encerrados + o que está em andamento agora
+    const stopSegments = timerSegments.slice();
+    if (stopSegments.length) {
+      const lastSeconds = Math.round(total - segmentsSum());
+      if (lastSeconds >= 1) stopSegments.push({ subjectId: timerSubjectSelect.value || "", topicId: timerTopicSelect.value || "", tipo: getTimerTipos(), seconds: lastSeconds });
+    }
     running = null;
     if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
     releaseWakeLock();
@@ -7121,7 +7338,69 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     fabTimerBtn.classList.remove("active");
     timerOverlay.classList.remove("open");
     if (total < 1) return;
+    if (stopSegments.length) { openSessionModal({ segments: stopSegments }); return; }
     openSessionModal({ subjectId: timerSubjectSelect.value, topicId: timerTopicSelect.value, seconds: total, tipo: getTimerTipos() });
+  });
+
+  // ---------- Trocar de matéria no cronômetro ----------
+  const TIMER_TIPO_LABELS = { teoria: "Teoria", revisao: "Revisão", questoes: "Questões" };
+  function timerTotalSeconds() {
+    if (timerMode === "free") return timerSeconds + (running ? (Date.now() - running.startedAt) / 1000 : 0);
+    const phaseElapsed = pomoPhaseElapsed + (running ? (Date.now() - running.startedAt) / 1000 : 0);
+    return pomoFocusAccumulated + (pomoPhase === "work" ? phaseElapsed : 0);
+  }
+  function segmentsSum() { return timerSegments.reduce((a, sg) => a + (Number(sg.seconds) || 0), 0); }
+  function timerSegLabel(subjectId, topicId) {
+    const subj = state.subjects.find(x => x.id === subjectId);
+    const topic = subj ? subj.topics.find(t => t.id === topicId) : null;
+    return (subj ? subj.name : "Estudo geral") + (topic ? " — " + topic.name : "");
+  }
+  function renderTimerSegments() {
+    const info = document.getElementById("timerCurrentInfo");
+    const list = document.getElementById("timerSegList");
+    if (!info || !list) return;
+    const tipoText = getTimerTipos().map(t => TIMER_TIPO_LABELS[t] || t).join(" + ");
+    info.textContent = "Estudando: " + timerSegLabel(timerSubjectSelect.value, timerTopicSelect.value) + " (" + tipoText + ")";
+    list.innerHTML = timerSegments.map(sg =>
+      '<div class="timer-seg-row"><span>' + escapeHtml(timerSegLabel(sg.subjectId, sg.topicId)) + '</span><span>' + fmtHMS(sg.seconds) + '</span></div>'
+    ).join("");
+    list.style.display = timerSegments.length ? "block" : "none";
+  }
+  const switchSubjectSelect = document.getElementById("switchSubjectSelect");
+  const switchTopicSelect = document.getElementById("switchTopicSelect");
+  function closeSwitchPanel() { document.getElementById("timerSwitchPanel").style.display = "none"; }
+  document.getElementById("timerSwitchBtn").addEventListener("click", () => {
+    const panel = document.getElementById("timerSwitchPanel");
+    if (panel.style.display !== "none") { closeSwitchPanel(); return; }
+    const current = timerSubjectSelect.value || "";
+    const next = state.subjects.find(s => s.id !== current);
+    const nextId = next ? next.id : current;
+    populateSubjectSelect(switchSubjectSelect, nextId, true);
+    populateTopicSelect(switchTopicSelect, switchSubjectSelect.value, "", true);
+    const tipos = getTimerTipos();
+    document.querySelectorAll(".switchTipoCheck").forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; });
+    panel.style.display = "block";
+  });
+  switchSubjectSelect.addEventListener("change", () => populateTopicSelect(switchTopicSelect, switchSubjectSelect.value, "", true));
+  document.getElementById("switchCancelBtn").addEventListener("click", closeSwitchPanel);
+  document.getElementById("switchConfirmBtn").addEventListener("click", () => {
+    // 1) fecha o trecho atual com o tempo corrido desde a última troca (ou desde o início)
+    const seconds = Math.round(timerTotalSeconds() - segmentsSum());
+    if (seconds >= 1) {
+      timerSegments.push({ subjectId: timerSubjectSelect.value || "", topicId: timerTopicSelect.value || "", tipo: getTimerTipos(), seconds: seconds });
+    }
+    // 2) a nova matéria passa a ser a atual (o relógio continua rodando, ou pausado como estava)
+    const newSubject = switchSubjectSelect.value || "";
+    const newTopic = switchTopicSelect.value || "";
+    let newTipos = Array.from(document.querySelectorAll(".switchTipoCheck:checked")).map(cb => cb.value);
+    if (!newTipos.length) newTipos = ["questoes"];
+    populateSubjectSelect(timerSubjectSelect, newSubject, true);
+    populateTopicSelect(timerTopicSelect, newSubject, newTopic, true);
+    setTimerTipoChecks(newTipos);
+    persistTimerState();
+    closeSwitchPanel();
+    renderTimerSegments();
+    tickTimer();
   });
 
   // ---------- Tema claro/escuro ----------
