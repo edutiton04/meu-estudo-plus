@@ -1241,6 +1241,29 @@
   .timer-seg-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); padding: 5px 0; border-bottom: 1px dashed var(--line); text-align: left; }
   .timer-seg-row span:last-child { font-family: var(--mono); white-space: nowrap; }
   .timer-card.focus-mode .timer-seg-list { display: none !important; }
+
+  /* ---- Exportar Caderno em PDF ---- */
+  .cad-exp-n { color: var(--muted); font-weight: 400; }
+  .cad-exp-links { display: flex; gap: 8px; margin-top: 8px; }
+  #cadPrintArea { display: none; }
+  @media print {
+    @page { margin: 16mm; }
+    body.printing-caderno { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    body.printing-caderno::before, body.printing-caderno::after { display: none !important; }
+    body.printing-caderno > *:not(#cadPrintArea) { display: none !important; }
+    body.printing-caderno #cadPrintArea { display: block !important; color: #111; background: #fff; font-family: Georgia, "Times New Roman", serif; font-size: 11.5pt; line-height: 1.5; }
+    #cadPrintArea h1 { font-size: 20pt; margin: 0 0 2pt; font-weight: 700; }
+    #cadPrintArea .cp-sub { font-size: 10pt; color: #444; }
+    #cadPrintArea .cp-filters { font-size: 9.5pt; color: #444; margin: 4pt 0 14pt; padding-bottom: 8pt; border-bottom: 1.5pt solid #111; }
+    #cadPrintArea h2 { font-size: 14pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 0.75pt solid #888; break-after: avoid; }
+    #cadPrintArea h2 span { font-size: 10pt; font-weight: 400; color: #555; }
+    #cadPrintArea .cp-topic { font-size: 10.5pt; font-weight: 700; color: #333; margin: 10pt 0 4pt; break-after: avoid; }
+    #cadPrintArea .cp-item { break-inside: avoid; margin: 0 0 8pt; padding: 0 0 6pt 10pt; border-left: 2pt solid #999; }
+    #cadPrintArea .cp-line { font-size: 9pt; color: #555; margin-bottom: 2pt; }
+    #cadPrintArea .cp-marker { display: inline-block; border: 0.75pt solid #111; padding: 0 5pt; margin-right: 6pt; font-weight: 700; color: #111; letter-spacing: 0.02em; }
+    #cadPrintArea .cp-done { margin-left: 6pt; font-style: italic; }
+    #cadPrintArea .cp-text { white-space: pre-wrap; word-break: break-word; }
+  }
 </style>
 <script>
 (function(){
@@ -1823,7 +1846,10 @@
       <div class="card" id="cadernoHeader">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div id="cadernoSummary" class="cad-summary"></div>
-          <button class="btn btn-primary" id="cadernoNewBtn" type="button">+ Nova anotação</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" id="cadernoExportBtn" type="button">Exportar PDF</button>
+            <button class="btn btn-primary" id="cadernoNewBtn" type="button">+ Nova anotação</button>
+          </div>
         </div>
         <div class="cad-toolbar">
           <input type="text" id="cadernoSearch" placeholder="Buscar nas anotações, matérias ou tópicos..." />
@@ -2239,6 +2265,42 @@
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="cadernoCancelBtn">Cancelar</button>
       <button type="button" class="btn btn-primary" id="cadernoSaveBtn">Salvar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="cadernoExportOverlay">
+  <div class="modal-box">
+    <div class="modal-title">Exportar Caderno em PDF</div>
+    <p class="field-hint">Escolha o que entra no PDF. Na tela seguinte, selecione “Salvar como PDF” como destino da impressão.</p>
+    <div class="field-row">
+      <label class="field-label">Matérias</label>
+      <div class="tipo-checks" id="cadExpSubjects"></div>
+      <div class="cad-exp-links">
+        <button type="button" class="btn btn-outline btn-small" id="cadExpAllBtn">Marcar todas</button>
+        <button type="button" class="btn btn-outline btn-small" id="cadExpNoneBtn">Limpar</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <label class="field-label">Marcações</label>
+      <div class="tipo-checks">
+        <label class="tipo-check"><input type="checkbox" class="cadExpMarker" value="duvida" checked> Dúvida</label>
+        <label class="tipo-check"><input type="checkbox" class="cadExpMarker" value="errei" checked> Errei</label>
+        <label class="tipo-check"><input type="checkbox" class="cadExpMarker" value="decorar" checked> Decorar</label>
+        <label class="tipo-check"><input type="checkbox" class="cadExpMarker" value="lembrar" checked> Lembrar</label>
+      </div>
+    </div>
+    <div class="field-row">
+      <label class="field-label">Situação</label>
+      <div class="tipo-checks">
+        <label class="tipo-check"><input type="radio" name="cadExpStatus" value="pendentes" checked> Pendentes</label>
+        <label class="tipo-check"><input type="radio" name="cadExpStatus" value="resolvidas"> Resolvidas</label>
+        <label class="tipo-check"><input type="radio" name="cadExpStatus" value="todas"> Todas</label>
+      </div>
+    </div>
+    <p class="field-hint" id="cadExpCount"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="cadExpCancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="cadExpGoBtn">Gerar PDF</button>
     </div>
   </div>
 </div>
@@ -5803,6 +5865,120 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.getElementById("cadernoCancelBtn").addEventListener("click", closeCadernoModal);
     document.getElementById("cadernoSubject").addEventListener("change", (ev) => populateTopicSelect(document.getElementById("cadernoTopic"), ev.target.value, "", true));
     document.getElementById("cadernoText").addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); saveCadernoFromModal(); } });
+  })();
+
+  // ---------- Exportar Caderno em PDF (janelinha de seleção + impressão da área própria) ----------
+  (function initCadernoExport() {
+    const overlay = document.getElementById("cadernoExportOverlay");
+    const subjBox = document.getElementById("cadExpSubjects");
+    const countEl = document.getElementById("cadExpCount");
+    const goBtn = document.getElementById("cadExpGoBtn");
+    const NONE = "__none__";
+    const STATUS_LABELS = { pendentes: "pendentes", resolvidas: "resolvidas", todas: "pendentes e resolvidas" };
+    function subjKey(e) { return e.subjectId && state.subjects.some(s => s.id === e.subjectId) ? e.subjectId : NONE; }
+    function statusOk(e, st) { return st === "todas" ? true : (st === "resolvidas" ? !!e.done : !e.done); }
+    function readSel() {
+      const st = overlay.querySelector('input[name="cadExpStatus"]:checked');
+      return {
+        subjects: Array.from(subjBox.querySelectorAll("input:checked")).map(i => i.value),
+        markers: Array.from(overlay.querySelectorAll(".cadExpMarker:checked")).map(i => i.value),
+        status: st ? st.value : "pendentes"
+      };
+    }
+    function pick(sel) {
+      return cadernoList().filter(e => sel.markers.indexOf(e.marker) !== -1 && statusOk(e, sel.status) && sel.subjects.indexOf(subjKey(e)) !== -1);
+    }
+    function refresh() {
+      const sel = readSel();
+      // contagem por matéria considerando as marcações e a situação escolhidas
+      subjBox.querySelectorAll("label").forEach(lb => {
+        const key = lb.querySelector("input").value;
+        const n = cadernoList().filter(e => subjKey(e) === key && sel.markers.indexOf(e.marker) !== -1 && statusOk(e, sel.status)).length;
+        lb.querySelector(".cad-exp-n").textContent = "(" + n + ")";
+      });
+      const n = pick(sel).length;
+      countEl.textContent = n === 0 ? "Nenhuma anotação com essa seleção." : n + (n === 1 ? " anotação será exportada." : " anotações serão exportadas.");
+      goBtn.disabled = n === 0;
+    }
+    function openExport() {
+      const all = cadernoList();
+      const keys = [];
+      state.subjects.forEach(s => { if (all.some(e => e.subjectId === s.id)) keys.push({ key: s.id, name: s.name }); });
+      if (all.some(e => subjKey(e) === NONE)) keys.push({ key: NONE, name: "Sem matéria" });
+      subjBox.innerHTML = keys.map(k =>
+        '<label class="tipo-check"><input type="checkbox" value="' + k.key + '" checked> ' + escapeHtml(k.name) + ' <span class="cad-exp-n"></span></label>'
+      ).join("") || '<span class="field-hint">Seu caderno ainda não tem anotações.</span>';
+      // pré-seleciona o que está filtrado na tela
+      overlay.querySelectorAll(".cadExpMarker").forEach(cb => { cb.checked = cadernoFilter.marker === "all" || cb.value === cadernoFilter.marker; });
+      overlay.querySelectorAll('input[name="cadExpStatus"]').forEach(r => { r.checked = r.value === cadernoFilter.status; });
+      refresh();
+      overlay.classList.add("open");
+    }
+    function closeExport() { overlay.classList.remove("open"); }
+    function fmtBR(dateStr) { const d = (dateStr || "").split("-"); return d.length === 3 ? d[2] + "/" + d[1] + "/" + d[0] : ""; }
+
+    function buildPrintHtml(items, sel) {
+      const prof = typeof activeProfileObj === "function" ? activeProfileObj() : null;
+      const edital = prof && prof.name ? prof.name : "";
+      const markerNames = sel.markers.map(m => CADERNO_MARKERS[m]).join(", ");
+      let html = '<div class="cp-head"><h1>Caderno de revisão</h1>' +
+        '<div class="cp-sub">' + (edital ? escapeHtml(edital) + " — " : "") + 'gerado em ' + fmtBR(todayKey()) + '</div>' +
+        '<div class="cp-filters">Marcações: ' + escapeHtml(markerNames) + ' · Situação: ' + STATUS_LABELS[sel.status] + ' · ' + items.length + (items.length === 1 ? ' anotação' : ' anotações') + '</div></div>';
+      const order = state.subjects.map(s => s.id).concat([NONE]);
+      order.forEach(key => {
+        const mine = items.filter(e => subjKey(e) === key);
+        if (!mine.length) return;
+        const subject = state.subjects.find(s => s.id === key) || null;
+        html += '<section><h2>' + escapeHtml(subject ? subject.name : "Sem matéria") + ' <span>(' + mine.length + ')</span></h2>';
+        const topicIds = subject ? subject.topics.map(t => t.id) : [];
+        const groups = topicIds.map(tid => ({ name: (subject.topics.find(t => t.id === tid) || {}).name, list: mine.filter(e => e.topicId === tid) }));
+        groups.push({ name: "", list: mine.filter(e => !e.topicId || topicIds.indexOf(e.topicId) === -1) });
+        groups.forEach(g => {
+          if (!g.list.length) return;
+          if (g.name) html += '<div class="cp-topic">' + escapeHtml(g.name) + '</div>';
+          else if (subject && groups.some(o => o.name && o.list.length)) html += '<div class="cp-topic">Sem tópico específico</div>';
+          g.list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach(e => {
+            html += '<div class="cp-item"><div class="cp-line"><span class="cp-marker">' + escapeHtml(CADERNO_MARKERS[e.marker] || "Nota") + '</span>' +
+              fmtBR(e.date) + (e.done ? '<span class="cp-done">resolvida</span>' : '') + '</div>' +
+              '<div class="cp-text">' + escapeHtml(e.text) + '</div></div>';
+          });
+        });
+        html += '</section>';
+      });
+      return html;
+    }
+    function printHtml(html, title) {
+      let area = document.getElementById("cadPrintArea");
+      if (!area) { area = document.createElement("div"); area.id = "cadPrintArea"; document.body.appendChild(area); }
+      area.innerHTML = html;
+      const oldTitle = document.title;
+      document.title = title; // vira o nome sugerido do arquivo PDF
+      document.body.classList.add("printing-caderno");
+      const cleanup = () => {
+        window.removeEventListener("afterprint", cleanup);
+        document.body.classList.remove("printing-caderno");
+        document.title = oldTitle;
+        area.innerHTML = "";
+      };
+      window.addEventListener("afterprint", cleanup);
+      setTimeout(() => { try { window.print(); } catch (e) { cleanup(); } }, 60);
+    }
+    function generate() {
+      const sel = readSel();
+      const items = pick(sel);
+      if (!items.length) return;
+      const prof = typeof activeProfileObj === "function" ? activeProfileObj() : null;
+      const title = "Caderno de revisão" + (prof && prof.name ? " - " + prof.name : "") + " - " + todayKey();
+      closeExport();
+      printHtml(buildPrintHtml(items, sel), title);
+    }
+
+    document.getElementById("cadernoExportBtn").addEventListener("click", openExport);
+    document.getElementById("cadExpCancelBtn").addEventListener("click", closeExport);
+    document.getElementById("cadExpGoBtn").addEventListener("click", generate);
+    document.getElementById("cadExpAllBtn").addEventListener("click", () => { subjBox.querySelectorAll("input").forEach(i => { i.checked = true; }); refresh(); });
+    document.getElementById("cadExpNoneBtn").addEventListener("click", () => { subjBox.querySelectorAll("input").forEach(i => { i.checked = false; }); refresh(); });
+    overlay.addEventListener("change", refresh);
   })();
 
   // ---------- Peso e pontuação da matéria (modal) + card "Prova e blocos" ----------
