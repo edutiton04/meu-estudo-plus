@@ -1198,10 +1198,6 @@
     [data-theme="dark"] .week-day.is-today{background:var(--paper-raised)}
   }
 
-  .exb-line{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 14px;margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper-raised);font-size:13px;color:var(--ink-soft)}
-  .exb-line strong{color:var(--ink)}
-  .exb-line-warn{color:var(--danger);font-weight:700}
-  .exb-line .btn{margin-left:auto}
 
   .plan-head-actions{display:flex;gap:8px;flex-wrap:wrap}
   #weekSourceBar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper-raised);font-size:13px}
@@ -1264,6 +1260,16 @@
     #cadPrintArea .cp-done { margin-left: 6pt; font-style: italic; }
     #cadPrintArea .cp-text { white-space: pre-wrap; word-break: break-word; }
   }
+
+  .about-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 14px; align-items: start; margin-bottom: 14px; }
+  .about-pair .field-row { margin-bottom: 0; }
+  @media (max-width: 560px) { .about-pair { grid-template-columns: minmax(0, 1fr); } }
+
+  .evo-title { font-size: 12.5px; font-weight: 700; color: var(--ink); margin: 8px 0 2px; }
+  .evo-title span { font-weight: 400; color: var(--muted); }
+  .evo-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .evo-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .priority-simple .priority-why { font-size: 14px; margin: 6px 0 0; }
 </style>
 <script>
 (function(){
@@ -1336,13 +1342,13 @@
     </div>
     <nav class="tabs">
       <button data-page="edital" class="active">Edital</button>
-      <button data-page="concurso">Sobre o Concurso</button>
       <button data-page="estatisticas">Estatísticas</button>
       <button data-page="historico">Histórico</button>
       <button data-page="planejamento">Planejamento</button>
       <button data-page="simulados">Simulados</button>
       <button data-page="revisoes">Revisões</button>
       <button data-page="jornada">Jornada</button>
+      <button data-page="concurso">Sobre o Concurso</button>
     </nav>
     <div class="header-actions">
       <button class="btn btn-outline btn-small" id="themeToggleBtn" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">&#127769;</button>
@@ -1511,12 +1517,10 @@
       <div class="edital-progress-bar"><div class="edital-progress-fill" id="editalProgressFill" style="width:0%;"></div></div>
       <span class="edital-progress-pct" id="editalProgressPct">0%</span>
     </div>
-    <div class="exb-line" id="examBlocksLine" style="display:none;"></div>
     <div class="card priority-card" id="priorityCard">
       <div class="priority-head" id="priorityHead" style="cursor:pointer;">
-        <div class="priority-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Central de Prioridades</div>
+        <div class="priority-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Estude agora</div>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span class="empty-hint" id="priorityUpdatedLabel">Peso + desempenho + recência</span>
           <svg class="chevron" id="priorityChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
       </div>
@@ -1535,16 +1539,18 @@
   <!-- PAGE: SOBRE O CONCURSO -->
   <div class="page" id="page-concurso">
     <h1 class="edital-title" style="margin-bottom:16px;">Sobre o Concurso</h1>
-    <div class="field-row" style="max-width:320px;margin-bottom:14px;">
-      <label class="field-label" for="profileTypeSelect">Tipo de objetivo</label>
-      <select id="profileTypeSelect"></select>
-    </div>
-    <div class="field-row" id="profilePhaseRow" style="max-width:320px;margin-bottom:14px;display:none;">
-      <label class="field-label" for="profilePhaseSelect">Fase do concurso</label>
-      <select id="profilePhaseSelect">
-        <option value="oficial">Edital publicado</option>
-        <option value="pre">Pré-edital (o edital novo ainda não saiu)</option>
-      </select>
+    <div class="about-pair">
+      <div class="field-row">
+        <label class="field-label" for="profileTypeSelect">Tipo de objetivo</label>
+        <select id="profileTypeSelect"></select>
+      </div>
+      <div class="field-row" id="profilePhaseRow" style="display:none;">
+        <label class="field-label" for="profilePhaseSelect">Fase do concurso</label>
+        <select id="profilePhaseSelect">
+          <option value="oficial">Edital publicado</option>
+          <option value="pre">Pré-edital (o edital novo ainda não saiu)</option>
+        </select>
+      </div>
     </div>
     <p class="field-hint" id="aboutHint" style="margin:-6px 0 16px;max-width:640px;">
       Reúna aqui as informações do edital que fogem do conteúdo programático — etapas do certame,
@@ -4148,44 +4154,32 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const items = getPriorityRecommendations();
     const cfg = getPlanningConfig();
     if (!items.length) {
-      content.innerHTML = '<p class="empty-hint">Cadastre suas matérias no Edital para começar a receber recomendações adaptativas aqui.</p>';
+      content.innerHTML = '<p class="empty-hint">Cadastre suas matérias no Edital para ver aqui o que estudar agora.</p>';
       return;
     }
     const main = items[0];
     const m = main.metrics;
-    const daysLabel = m.lastStudy ? (m.daysWithoutStudy === 0 ? "Hoje" : m.daysWithoutStudy + " dia" + (m.daysWithoutStudy === 1 ? "" : "s")) : "Nunca";
     const w5 = Math.min(5, main.weight);
-    const accOk = m.pct != null && m.pct >= cfg.targetPct;
-    const daysPct = m.lastStudy ? Math.min(100, m.daysWithoutStudy / 14 * 100) : 100;
-    const signals = [
-      ['Peso na prova', priBar(w5 / 5 * 100, ''), 'Peso ' + fmtWeight(w5) + '/5'],
-      ['Seu acerto', priBar(m.pct == null ? 0 : m.pct, accOk ? 'ok' : 'warn', cfg.targetPct), m.pct == null ? 'Sem questões' : m.pct + '% · meta ' + cfg.targetPct + '%'],
-      ['Questões feitas', priBar(m.questions / cfg.minQuestions * 100, m.questions >= cfg.minQuestions ? 'ok' : ''), m.questions + ' de ' + cfg.minQuestions],
-      ['Tempo parado', priBar(daysPct, daysPct >= 70 ? 'warn' : ''), daysLabel === "Nunca" ? "Nunca estudou" : daysLabel]
-    ];
+    // Frase curta com o principal motivo (no máximo dois), em linguagem direta
+    const parts = [];
+    if (!m.lastStudy) parts.push("você ainda não estudou essa matéria");
+    else if (m.daysWithoutStudy >= 7) parts.push("faz " + m.daysWithoutStudy + " dias que você não estuda essa matéria");
+    if (m.pct != null && m.pct < cfg.targetPct) parts.push("seu acerto está em " + m.pct + "% (a meta é " + cfg.targetPct + "%)");
+    else if (m.pct != null && m.questions < cfg.minQuestions) parts.push("você fez " + m.questions + " de " + cfg.minQuestions + " questões para confirmar seu desempenho");
+    else if (m.pct == null && m.lastStudy) parts.push("você ainda não fez questões dela");
+    else if (m.pct != null && main.domain.phase === "Manutenção") parts.push("seu desempenho está consistente");
+    if (m.trend != null && m.trend <= -4) parts.push("seu desempenho recente caiu");
+    if (main.pendingRevisions > 0) parts.push("há " + main.pendingRevisions + (main.pendingRevisions === 1 ? " revisão pendente" : " revisões pendentes"));
+    parts.push("ela tem peso " + fmtWeight(w5) + " de 5 na prova");
+    const why = parts.slice(0, 2).join(" e ");
+    const sentence = why.charAt(0).toUpperCase() + why.slice(1) + ".";
     content.innerHTML =
-      '<div class="priority-main">' +
-        '<div class="priority-top">' +
-          '<div style="min-width:0;"><div class="priority-name">' + escapeHtml(main.subjectName) + '</div>' +
-          '<div class="priority-domain ' + main.domain.className + '">' + main.domain.label + ' · ' + main.domain.phase + '</div></div>' +
-          '<div class="priority-gauge ' + main.levelClass + '"><strong>' + main.score + '</strong><span>Prioridade ' + main.level + '</span></div>' +
-        '</div>' +
-        '<div class="priority-signals">' + signals.map(s =>
-          '<div class="priority-signal"><span class="pri-label">' + s[0] + '</span>' + s[1] + '<span class="pri-value">' + s[2] + '</span></div>'
-        ).join('') + '</div>' +
-        (main.reasons.length ? '<p class="priority-why"><strong>Por quê:</strong> ' + main.reasons.map(r => escapeHtml(r)).join(' · ') + '</p>' : '') +
-        '<div class="priority-recommendation"><strong>Recomendação</strong>' + main.recommendation.label + ' — ' + main.recommendedMinutes + ' min</div>' +
-        '<details class="priority-details"><summary>Ver como a pontuação foi calculada</summary>' +
-          (m.recentPct != null ? '<div class="priority-config">Últimas ' + m.recentTotal + ' questões: ' + m.recentPct + '% · tendência ' + (m.trend > 0 ? '+' : '') + m.trend + ' p.p.</div>' : '') +
-          '<div class="priority-config">Cobertura estimada da matéria: ' + m.coverage + '% · Meta: ' + cfg.targetPct + '% / ' + cfg.minQuestions + ' questões</div>' +
-          renderPriorityBreakdown(main.breakdown) +
-        '</details>' +
+      '<div class="priority-main priority-simple">' +
+        '<div class="priority-name">' + escapeHtml(main.subjectName) + '</div>' +
+        '<p class="priority-why">' + escapeHtml(sentence) + '</p>' +
+        '<div class="priority-recommendation"><strong>Sugestão</strong>' + main.recommendation.label + ' — ' + main.recommendedMinutes + ' min</div>' +
         '<button class="btn btn-primary btn-small" id="priorityStudyNowBtn">Estudar agora</button>' +
-      '</div>' +
-      (items.length > 1 ?
-        '<div class="priority-list">' + items.slice(1).map((x, i) =>
-          '<div class="priority-item"><span>' + (i + 2) + 'º</span><span style="min-width:0;">' + escapeHtml(x.subjectName) + ' · ' + escapeHtml(x.domain.label) + priBar(x.score, 'lvl-' + x.levelClass) + '</span><span class="priority-item-score">' + x.score + '</span></div>'
-        ).join("") + '</div>' : '');
+      '</div>';
 
     const btn = document.getElementById("priorityStudyNowBtn");
     if (btn) btn.addEventListener("click", () => {
@@ -5267,7 +5261,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       byDate[s.date].corretas += (s.corretas || 0);
       byDate[s.date].erradas += (s.erradas || 0);
     });
-    const dates = Object.keys(byDate).sort().slice(-20);
+    const dates = Object.keys(byDate).filter(d => byDate[d].corretas + byDate[d].erradas > 0).sort().slice(-20);
     const el = document.getElementById("evolutionChart");
     const hint = document.getElementById("chartEmptyHint");
     if (dates.length === 0) {
@@ -5280,19 +5274,35 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     }
     hint.style.display = "none";
 
+    const target = getPlanningConfig().targetPct;
     const isDark = document.body.getAttribute("data-theme") === "dark";
-    const colors = isDark
-      ? { grid: "rgba(255,255,255,0.09)", axisText: "#9C978D", barText: "#C9C5B9", bar: "#D9B44A", line: "#7FA8E8", dot: "#7FA8E8" }
-      : { grid: "#EDEAE0", axisText: "#9B9890", barText: "#6E6B63", bar: "#E8C468", line: "#2C3E63", dot: "#2C3E63" };
+    const C = isDark
+      ? { grid: "rgba(255,255,255,0.09)", axis: "#9C978D", ok: "#9DBB86", warn: "#E0B04A", link: "#7C7A72", ring: "#2E2E2E", targetLine: "#B8B3A6" }
+      : { grid: "#EDEAE0", axis: "#9B9890", ok: "#4F7F3A", warn: "#B7791F", link: "#B8B3A6", ring: "#FFFFFF", targetLine: "#6E6B63" };
 
-    const stepX = 52, barW = 24;
-    const width = Math.max(540, dates.length * stepX + 40);
-    const height = 260;
-    const padLeft = 34, padRight = 14, padBottom = 30, padTop = 20;
-    const plotH = height - padBottom - padTop;
-    const plotW = width - padLeft - padRight;
-    const maxQ = Math.max(1, ...dates.map(d => byDate[d].corretas + byDate[d].erradas));
-    // Arredonda o topo da escala pra um número "redondo" (mais fácil de ler nas linhas de grade)
+    // Os dois painéis usam exatamente as mesmas colunas (um dia = uma coluna), por isso ficam alinhados.
+    const n = dates.length;
+    const W = Math.max(640, n * 56 + 70);
+    const padLeft = 42, padRight = 18;
+    const plotW = W - padLeft - padRight;
+    const stepX = plotW / n;
+    const barW = Math.min(44, Math.round(stepX * 0.45));
+    const xOf = i => padLeft + i * stepX + stepX / 2;
+    const dayLabel = d => d.slice(8, 10) + "/" + d.slice(5, 7);
+    const H = 190, padTop = 26, padBottom = 28;
+    const plotH = H - padTop - padBottom;
+    const minW = Math.min(W, n * 44 + 70);
+    const svgOpen = (label) => '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label + '" style="width:100%;min-width:' + minW + 'px;height:auto;display:block;">';
+    const xLabels = dates.map((d, i) =>
+      '<text x="' + xOf(i) + '" y="' + (H - 8) + '" font-size="10.5" text-anchor="middle">' + dayLabel(d) + '</text>').join("");
+
+    const stats = dates.map(d => {
+      const q = byDate[d].corretas + byDate[d].erradas;
+      return { d: d, q: q, c: byDate[d].corretas, e: byDate[d].erradas, pct: Math.round((byDate[d].corretas / q) * 100) };
+    });
+
+    // ----- Painel 1: questões por dia (barras) -----
+    const maxQ = Math.max(1, ...stats.map(s => s.q));
     const niceMax = (() => {
       const raw = maxQ * 1.15;
       const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw))));
@@ -5300,51 +5310,56 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
       return step * mag;
     })();
-
-    // Linhas de grade horizontais + rótulos do eixo Y (quantidade de questões)
-    let grid = "", yLabels = "";
-    const GRID_STEPS = 4;
-    for (let i = 0; i <= GRID_STEPS; i++) {
-      const val = Math.round((niceMax / GRID_STEPS) * i);
+    let grid1 = "";
+    for (let i = 0; i <= 4; i++) {
+      const val = Math.round((niceMax / 4) * i);
       const y = padTop + plotH - (val / niceMax) * plotH;
-      grid += '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (width - padRight) + '" y2="' + y + '" stroke="' + colors.grid + '" stroke-width="1"></line>';
-      yLabels += '<text x="' + (padLeft - 8) + '" y="' + (y + 3) + '" font-size="10" fill="' + colors.axisText + '" text-anchor="end">' + val + '</text>';
+      grid1 += '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (W - padRight) + '" y2="' + y + '" style="stroke:' + C.grid + ';stroke-width:1;"></line>' +
+        '<text x="' + (padLeft - 8) + '" y="' + (y + 3.5) + '" font-size="10.5" text-anchor="end">' + val + '</text>';
     }
-
-    let bars = "", points = [], labels = "";
-    dates.forEach((d, i) => {
-      const x = padLeft + i * stepX + stepX / 2;
-      const q = byDate[d].corretas + byDate[d].erradas;
-      const pct = q > 0 ? Math.round((byDate[d].corretas / q) * 100) : 0;
-      const barH = (q / niceMax) * plotH;
+    let bars = "";
+    stats.forEach((s, i) => {
+      const x = xOf(i);
+      const barH = Math.max(2, (s.q / niceMax) * plotH);
       const barY = padTop + plotH - barH;
-      bars += '<rect x="' + (x - barW / 2) + '" y="' + barY + '" width="' + barW + '" height="' + Math.max(barH, q > 0 ? 2 : 0) + '" rx="4" fill="' + colors.bar + '">' +
-        '<title>' + fmtDateLabel(d) + ': ' + q + ' questão' + (q === 1 ? '' : 'ões') + ' · ' + byDate[d].corretas + ' certas / ' + byDate[d].erradas + ' erradas (' + pct + '% de acerto)</title></rect>';
-      if (q > 0) bars += '<text x="' + x + '" y="' + (barY - 6) + '" font-size="10.5" font-weight="600" fill="' + colors.barText + '" text-anchor="middle">' + q + '</text>';
-      const py = padTop + plotH - (pct / 100) * plotH;
-      points.push(x + "," + py);
-      labels += '<text x="' + x + '" y="' + (height - padBottom + 16) + '" font-size="10" fill="' + colors.axisText + '" text-anchor="middle">' + fmtDateLabel(d).slice(0, 5) + '</text>';
+      bars += '<rect x="' + (x - barW / 2) + '" y="' + barY + '" width="' + barW + '" height="' + barH + '" rx="4">' +
+        '<title>' + fmtDateLabel(s.d) + ': ' + s.q + ' questão' + (s.q === 1 ? '' : 'ões') + ' · ' + s.c + ' certas / ' + s.e + ' erradas</title></rect>' +
+        '<text x="' + x + '" y="' + (barY - 6) + '" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--ink);">' + s.q + '</text>';
     });
+    const svg1 = svgOpen('Questões respondidas por dia') + grid1 + bars + xLabels + '</svg>';
 
-    let lineDots = dates.map((d, i) => {
-      const x = padLeft + i * stepX + stepX / 2;
-      const q = byDate[d].corretas + byDate[d].erradas;
-      const pct = q > 0 ? Math.round((byDate[d].corretas / q) * 100) : 0;
-      const py = padTop + plotH - (pct / 100) * plotH;
-      return '<circle cx="' + x + '" cy="' + py + '" r="3.5" fill="' + colors.dot + '"><title>' + fmtDateLabel(d) + ': ' + pct + '% de acerto</title></circle>';
-    }).join("");
+    // ----- Painel 2: taxa de acerto por dia (linha + meta) -----
+    const yPct = v => padTop + plotH - (v / 100) * plotH;
+    let grid2 = "";
+    [0, 50, 100].forEach(v => {
+      grid2 += '<line x1="' + padLeft + '" y1="' + yPct(v) + '" x2="' + (W - padRight) + '" y2="' + yPct(v) + '" style="stroke:' + C.grid + ';stroke-width:1;"></line>' +
+        '<text x="' + (padLeft - 8) + '" y="' + (yPct(v) + 3.5) + '" font-size="10.5" text-anchor="end">' + v + '%</text>';
+    });
+    const targetLine = '<line x1="' + padLeft + '" y1="' + yPct(target) + '" x2="' + (W - padRight) + '" y2="' + yPct(target) + '" style="stroke:' + C.targetLine + ';stroke-width:1.5;stroke-dasharray:6 5;"></line>' +
+      '<text x="' + (W - padRight) + '" y="' + (yPct(target) - 5) + '" font-size="10.5" font-weight="700" text-anchor="end">meta ' + target + '%</text>';
+    const linePts = stats.map((s, i) => xOf(i) + "," + yPct(s.pct)).join(" ");
+    let dots = "";
+    stats.forEach((s, i) => {
+      const x = xOf(i), y = yPct(s.pct);
+      const color = s.pct >= target ? C.ok : C.warn;
+      const above = y - 11 >= 10; // sem espaço no topo? escreve o % abaixo do ponto
+      dots += '<circle cx="' + x + '" cy="' + y + '" r="5.5" style="fill:' + color + ';stroke:' + C.ring + ';stroke-width:2px;">' +
+        '<title>' + fmtDateLabel(s.d) + ': ' + s.pct + '% de acerto (' + s.c + ' de ' + s.q + ')</title></circle>' +
+        '<text x="' + x + '" y="' + (above ? y - 11 : y + 19) + '" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:' + color + ';">' + s.pct + '%</text>';
+    });
+    const svg2 = svgOpen('Taxa de acerto por dia') + grid2 + targetLine +
+      '<polyline points="' + linePts + '" fill="none" style="stroke:' + C.link + ';stroke-width:1.5px;" stroke-linejoin="round"></polyline>' +
+      dots + xLabels + '</svg>';
 
-    el.innerHTML = '<div style="overflow-x:auto;"><svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="max-width:100%;">' +
-      grid + yLabels +
-      bars +
-      '<polyline points="' + points.join(" ") + '" fill="none" stroke="' + colors.line + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>' +
-      lineDots +
-      labels +
-      '</svg></div>' +
-      '<div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:' + colors.axisText + ';">' +
-      '<span><span style="display:inline-block;width:10px;height:10px;background:' + colors.bar + ';border-radius: 2px;margin-right:5px;"></span>Questões respondidas</span>' +
-      '<span><span style="display:inline-block;width:10px;height:10px;background:' + colors.line + ';border-radius:50%;margin-right:5px;"></span>% de acerto no dia</span>' +
-      '</div>';
+    el.innerHTML = '<div>' +
+      '<div style="overflow-x:auto;"><div style="min-width:' + minW + 'px;">' +
+        '<div class="evo-title">Questões por dia</div>' + svg1 +
+        '<div class="evo-title">Taxa de acerto por dia <span>· meta ' + target + '%</span></div>' + svg2 +
+      '</div></div>' +
+      '<div class="evo-legend">' +
+        '<span><i style="background:' + C.ok + ';"></i>Dia acima da meta</span>' +
+        '<span><i style="background:' + C.warn + ';"></i>Dia abaixo da meta</span>' +
+      '</div></div>';
   }
 
   // ---------- Render: Histórico ----------
@@ -6085,28 +6100,9 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.getElementById("swCancelBtn").addEventListener("click", closeSubjectWeightModal);
   })();
 
-  // ---------- Linha compacta "Prova e blocos" no Edital (o card completo fica em Estatísticas) ----------
-  function renderExamBlocksLine() {
-    const line = document.getElementById("examBlocksLine"), card = document.getElementById("examBlocksCard");
-    if (!line) return;
-    if (!card || card.style.display === "none" || !card.querySelector(".exb-row")) { line.style.display = "none"; line.innerHTML = ""; return; }
-    const total = (card.querySelector(".exb-total") || {}).textContent || "";
-    const blocks = card.querySelectorAll(".exb-row").length;
-    const warn = card.querySelectorAll(".exb-status.warn").length;
-    line.style.display = "";
-    line.innerHTML = '<span class="exb-line-main"><strong>Prova:</strong> ' + total + ' · ' + blocks + (blocks === 1 ? ' bloco' : ' blocos') + '</span>' +
-      (warn ? '<span class="exb-line-warn">⚠ ' + warn + (warn === 1 ? ' bloco abaixo do mínimo' : ' blocos abaixo do mínimo') + '</span>' : '') +
-      '<button type="button" class="btn btn-outline btn-small" id="examBlocksGoBtn">Ver em Estatísticas →</button>';
-  }
-  document.addEventListener("click", (ev) => {
-    if (ev.target && ev.target.id === "examBlocksGoBtn") {
-      const nav = document.querySelector('nav.tabs button[data-page="estatisticas"]');
-      if (nav) nav.click();
-    }
-  });
 
   const PAGE_RENDERERS = {
-    edital: [renderEdital, renderExamBlocks, renderExamBlocksLine, renderPriorities, renderWelcomeBack],
+    edital: [renderEdital, renderExamBlocks, renderPriorities, renderWelcomeBack],
     concurso: [renderExamInfo],
     estatisticas: [renderEstatisticas, renderExamBlocks],
     historico: [renderHistorico],
