@@ -1309,6 +1309,13 @@
   .aj-check input { width: 18px; height: 18px; accent-color: var(--accent); }
   .aj-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .aj-account-email { font-size: 13px; color: var(--muted); word-break: break-all; }
+  .header-actions{column-gap:6px}
+  .header-actions .more-menu-wrap{min-width:max-content}
+  .header-actions #moreMenuBtn,.header-actions #signOutBtn{padding-left:6px;padding-right:6px;gap:3px;white-space:nowrap;min-width:max-content;justify-content:center}
+  .header-actions #moreMenuBtn .ico,.header-actions #signOutBtn .ico{width:14px;height:14px;flex:none;margin:0}
+  .tipo-split{display:none;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .tipo-split label{flex:1 1 90px}
+  .tipo-split input{width:100%}
 </style>
 <script>
 (function(){
@@ -2009,7 +2016,7 @@
           <label class="tipo-check"><input type="checkbox" class="timerTipoCheck" value="revisao" /> Revisão</label>
           <label class="tipo-check"><input type="checkbox" class="timerTipoCheck" value="questoes" checked /> Questões</label>
         </div>
-        <p class="field-hint" id="timerTipoSplitHint" style="display:none;">O tempo cronometrado será dividido igualmente entre os tipos marcados ao salvar.</p>
+        <p class="field-hint" id="timerTipoSplitHint" style="display:none;">Ao encerrar, você informa quantos minutos foram em cada tipo.</p>
       </div>
       <div class="field-row" id="freeGoalFields">
         <label class="field-label">Meta de tempo</label>
@@ -2130,7 +2137,8 @@
           <input type="date" id="formDateInput" />
         </div>
       </div>
-      <p class="field-hint" id="formTipoSplitHint" style="display:none;margin-top:-6px;">A duração total abaixo será dividida igualmente entre os tipos marcados.</p>
+      <p class="field-hint" id="formTipoSplitHint" style="display:none;margin-top:-6px;">Informe os minutos de cada tipo. Com o total preenchido, o restante é completado sozinho.</p>
+      <div class="tipo-split" id="formTipoSplit"></div>
       <p class="field-hint" id="formTipoFirstHint" style="display:none;margin-top:-6px;">Este tipo vale para a primeira matéria. As outras matérias têm o próprio tipo.</p>
       <div class="field-grid-3 field-row">
         <div>
@@ -2446,6 +2454,7 @@
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="schedImportCancelBtn">Cancelar</button>
       <button type="button" class="btn btn-outline" id="schedImportAnalyzeBtn">Analisar</button>
+      <button type="button" class="btn btn-outline" id="schedPromptBtn">Copiar prompt para IA</button>
       <button type="button" class="btn btn-primary" id="schedImportConfirmBtn" disabled>Importar</button>
     </div>
   </div>
@@ -6367,6 +6376,35 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       ov.classList.add("open");
       setTimeout(() => document.getElementById("schedImportText").focus(), 0);
     });
+    document.getElementById("schedPromptBtn").addEventListener("click", e => {
+      const btn = e.currentTarget;
+      const materias = state.subjects.map(s => "- " + s.name + (s.topics.length ? ": " + s.topics.map(t => t.name).join("; ") : "")).join("\n");
+      const prompt = [
+        "Você vai montar meu cronograma de estudos para importar no app Meu Estudo Plus. Hoje é " + todayKey() + ".",
+        "",
+        "ETAPA 1: antes de montar, pergunte de uma só vez e espere minha resposta:",
+        "1) De que data até que data vai o cronograma?",
+        "2) Quais dias da semana eu estudo e quantos minutos em cada um?",
+        "3) Vou anexar um cronograma ou plano de aulas? Se sim, siga a ordem dele.",
+        "4) Quais matérias são prioridade ou minhas maiores dificuldades?",
+        "",
+        "ETAPA 2: monte o cronograma. Não ultrapasse o tempo de cada dia, use blocos de 25 a 90 minutos, alterne as matérias, dê mais tempo às prioridades e inclua revisões.",
+        "",
+        "ETAPA 3: responda SOMENTE com um bloco de código, uma linha por bloco de estudo, neste formato:",
+        "data | matéria | minutos | tópico",
+        "",
+        "Regras: data em AAAA-MM-DD; minutos é um número inteiro, sem texto; o tópico é opcional; nunca use | dentro de um campo; sem cabeçalho, numeração, tabela, totais ou comentários; escreva o nome da matéria exatamente como na lista abaixo.",
+        "",
+        "Exemplo:",
+        "2026-12-28 | Português | 45 | Crase",
+        "",
+        "MINHAS MATÉRIAS E TÓPICOS:",
+        materias || "(ainda não cadastrei; pergunte quais são)"
+      ].join("\n");
+      const done = () => { btn.textContent = "Prompt copiado"; setTimeout(() => btn.textContent = "Copiar prompt para IA", 2000); };
+      const manual = () => { const a = document.getElementById("schedImportText"); a.value = prompt; a.select(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(prompt).then(done, manual); else manual();
+    });
     document.getElementById("schedImportCancelBtn").addEventListener("click", () => ov.classList.remove("open"));
     document.getElementById("schedImportText").addEventListener("input", () => { confirmBtn.disabled = true; schedImportParsed = null; });
     document.getElementById("schedImportAnalyzeBtn").addEventListener("click", () => {
@@ -7060,6 +7098,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         '<label class="tipo-check"><input type="checkbox" class="extraTipoCheck" value="revisao" /> Revisão</label>' +
         '<label class="tipo-check"><input type="checkbox" class="extraTipoCheck" value="questoes" /> Questões</label>' +
       '</div></div>' +
+      '<div class="tipo-split"></div>' +
       '<div class="field-grid-3">' +
         '<div><label class="field-label">Duração (min)</label><input type="number" class="extraMinutes" min="0" value="0" /></div>' +
         '<div class="extraQ"><label class="field-label">Acertos</label><input type="number" class="extraCorretas" min="0" value="0" /></div>' +
@@ -7085,8 +7124,10 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       const hasQ = Array.from(checks).some(cb => cb.checked && cb.value === "questoes");
       row.querySelectorAll(".extraQ").forEach(el => { el.style.display = hasQ ? "block" : "none"; });
     };
-    checks.forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; cb.addEventListener("change", syncQ); });
+    checks.forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; cb.addEventListener("change", syncQ); cb.addEventListener("change", () => split()); });
+    const split = () => renderSplit(row.querySelector(".tipo-split"), Array.from(checks), row.querySelector(".extraMinutes"));
     syncQ();
+    split();
 
     if (data.minutes) row.querySelector(".extraMinutes").value = data.minutes;
     row.querySelector(".extra-row-remove").addEventListener("click", () => { row.remove(); refreshExtraRowsUI(); });
@@ -7104,11 +7145,38 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
         corretas: Number(el.querySelector(".extraCorretas").value) || 0,
         erradas: Number(el.querySelector(".extraErradas").value) || 0,
         tipos: tipos,
+        split: el.querySelector(".tipo-split"),
         notes: ""
       };
     }).filter(r => r.minutes > 0 || (r.corretas + r.erradas) > 0);
   }
   document.getElementById("formAddRowBtn").addEventListener("click", () => addExtraRow({}));
+
+  // Minutos por tipo (aparece quando há 2 ou mais tipos marcados)
+  function renderSplit(box, checks, totalEl) {
+    const tipos = checks.filter(c => c.checked).map(c => c.value);
+    const old = {};
+    box.querySelectorAll("input").forEach(i => old[i.dataset.tipo] = i.value);
+    box.style.display = tipos.length > 1 ? "flex" : "none";
+    box.innerHTML = tipos.length > 1 ? tipos.map(tp => '<label class="field-label">' + TIMER_TIPO_LABELS[tp] + ' (min)<input type="number" min="0" data-tipo="' + tp + '" value="' + (old[tp] || "") + '"></label>').join("") : "";
+    const inputs = Array.from(box.querySelectorAll("input"));
+    inputs.forEach(inp => inp.addEventListener("input", () => {
+      const sum = list => list.reduce((a, i) => a + (Number(i.value) || 0), 0);
+      if (totalEl.dataset.auto || !Number(totalEl.value)) {
+        totalEl.dataset.auto = "1"; totalEl.value = sum(inputs); return;
+      }
+      const last = inputs.filter(i => i !== inp).pop();
+      last.value = Math.max(0, Number(totalEl.value) - sum(inputs.filter(i => i !== last)));
+    }));
+    totalEl.oninput = () => { delete totalEl.dataset.auto; };
+  }
+  function readSplit(box, tipos, total) {
+    if (tipos.length < 2) return [total];
+    const v = tipos.map(tp => Number((box.querySelector('input[data-tipo="' + tp + '"]') || {}).value) || 0);
+    const soma = v.reduce((a, b) => a + b, 0);
+    if (soma !== total || v.some(x => x < 0) || (total > 0 && v.some(x => !x))) return null;
+    return v;
+  }
 
   function setFormTipoChecks(tipos) {
     document.querySelectorAll(".formTipoCheck").forEach(cb => { cb.checked = tipos.indexOf(cb.value) !== -1; });
@@ -7119,12 +7187,15 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     if (!hint) return;
     const checked = document.querySelectorAll(".formTipoCheck:checked").length;
     hint.style.display = checked > 1 ? "block" : "none";
+    renderSplit(document.getElementById("formTipoSplit"), Array.from(document.querySelectorAll(".formTipoCheck")), document.getElementById("formMinutesInput"));
   }
   document.querySelectorAll(".formTipoCheck").forEach(cb => cb.addEventListener("change", updateTipoSplitHint));
 
   function openSessionModal(opts) {
     opts = opts || {};
     editingSessionId = null;
+    delete document.getElementById("formMinutesInput").dataset.auto;
+    document.getElementById("formTipoSplit").innerHTML = "";
     document.getElementById("formNewTopicInput").value = "";
     document.getElementById("formMinutesInput").value = 0;
     document.getElementById("formCorretasInput").value = 0;
@@ -7186,6 +7257,12 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
 
   document.getElementById("sessionForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    const mainTipos = currentFormTipos();
+    const mainSplit = readSplit(document.getElementById("formTipoSplit"), mainTipos, Number(document.getElementById("formMinutesInput").value) || 0);
+    if (!mainSplit || (!editingSessionId && collectExtraRows().some(r => !readSplit(r.split, r.tipos, r.minutes)))) {
+      alert("Preencha os minutos de cada tipo. A soma precisa ser igual à duração total.");
+      return;
+    }
     const subjectId = formSubjectSelect.value; // pode ser "" (estudo geral)
     let topicId = subjectId ? formTopicSelect.value : ""; // sem matéria não há tópico
     const newTopicName = document.getElementById("formNewTopicInput").value.trim();
@@ -7204,7 +7281,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     if (tipos.length === 0) tipos = ["questoes"]; // fallback: nenhum tipo marcado
 
     // Cada matéria (linha) e cada tipo viram um registro próprio. Quando uma linha tem mais de um tipo,
-    // o tempo dela é dividido igualmente entre eles. Registros criados juntos compartilham um groupId.
+    // cada tipo recebe os minutos informados. Registros criados juntos compartilham um groupId.
     function buildRecord(row, tipo, seconds, noteText, gid, createdAt) {
       const rec = {
         id: uid(), subjectId: row.subjectId, topicId: row.topicId, tipo: tipo, date: date,
@@ -7217,12 +7294,11 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     const primary = { subjectId: subjectId, topicId: topicId, minutes: totalMinutes, corretas: corretas, erradas: erradas, tipos: tipos, notes: notes };
 
     if (editingSessionId) {
-      const perTypeSeconds = Math.round((totalMinutes / tipos.length) * 60);
       const s = state.sessions.find(x => x.id === editingSessionId);
       let gid = (s && s.groupId) || (tipos.length > 1 ? uid() : "");
       if (s) {
         s.subjectId = subjectId; s.topicId = topicId; s.tipo = tipos[0]; s.date = date;
-        s.seconds = perTypeSeconds;
+        s.seconds = Math.round(mainSplit[0] * 60);
         s.corretas = tipos[0] === "questoes" ? corretas : 0;
         s.erradas = tipos[0] === "questoes" ? erradas : 0;
         s.notes = notes;
@@ -7230,7 +7306,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       }
       const baseTime = Date.now();
       tipos.slice(1).forEach((tipo, i) => {
-        state.sessions.push(buildRecord(primary, tipo, perTypeSeconds, "", gid, baseTime + i));
+        state.sessions.push(buildRecord(primary, tipo, Math.round(mainSplit[i + 1] * 60), "", gid, baseTime + i));
       });
     } else {
       const rows = [primary].concat(collectExtraRows());
@@ -7239,9 +7315,9 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
       const baseTime = Date.now();
       let n = 0;
       rows.forEach(r => {
-        const perTypeSeconds = Math.round((r.minutes / r.tipos.length) * 60);
+        const mins = r === primary ? mainSplit : readSplit(r.split, r.tipos, r.minutes);
         r.tipos.forEach((tipo, i) => {
-          state.sessions.push(buildRecord(r, tipo, perTypeSeconds, i === 0 ? r.notes : "", gid, baseTime + n));
+          state.sessions.push(buildRecord(r, tipo, Math.round(mins[i] * 60), i === 0 ? r.notes : "", gid, baseTime + n));
           n++;
         });
       });
