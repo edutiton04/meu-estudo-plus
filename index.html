@@ -1338,6 +1338,26 @@
   #page-historico .tag{min-width:92px;text-align:center;color:#fff;text-transform:uppercase}
   #page-historico .tag-teoria{background:#6f5bb5} #page-historico .tag-questoes{background:#3f8f5a} #page-historico .tag-revisao{background:#c8463d}
   #page-historico .hist-day-header{border-bottom:2px solid var(--line);justify-content:space-between}
+  /* ===== Revisão mobile e tablet ===== */
+  .header-avatar{flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .header-avatar svg{width:21px;height:21px;flex:none}
+  @media (max-width:900px){
+    .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+    .edital-progress-wrap{flex-wrap:wrap;min-width:0}
+    .edital-progress-label{flex:1 1 100%;min-width:0}
+    .edital-progress-bar{flex:1 1 0;min-width:0}
+    .edital-progress-pct{flex:none}
+  }
+  @media (max-width:600px){
+    .header-actions{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}
+    .header-actions .btn-primary{order:-1;flex:1 1 100%;min-height:44px;justify-content:center}
+    .header-actions .more-menu-wrap{flex:1 1 0;display:flex}
+    .header-actions #moreMenuBtn{width:100%}
+    .header-actions #signOutBtn{order:4;flex:0 0 38px;min-width:38px;padding:0}
+    .header-actions .dropdown-right{left:auto;right:0}
+    #page-historico .hist-entry>*:first-of-type{min-width:0}
+    .rev-tabs{flex-wrap:wrap}
+  }
 </style>
 <script>
 (function(){
@@ -1974,6 +1994,7 @@
   </div>
   <div class="page" id="page-leiseca">
     <div class="edital-head"><h1 class="edital-title">Lei Seca</h1></div>
+    <button type="button" class="btn btn-outline" id="leiPrfBtn" style="margin-bottom:12px;">Carregar plano PRF (40 dias)</button>
     <div class="rev-tabs" id="leiTabs" style="margin-bottom:16px;">
       <button type="button" data-lei="leiPlano" class="active">Plano de leitura</button>
       <button type="button" data-lei="leiCrono">Cronograma</button>
@@ -5979,7 +6000,7 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
   let cadernoEditingId = null;
   // ---------- Lei Seca e Artigos: listas com importação ----------
   const LISTAS = {
-    leiPlano: { campos: ["Lei", "Artigos previstos", "Prioridade"], feito: "lidos", ex: "Constituição Federal | arts. 1º a 17 | Alta" },
+    leiPlano: { campos: ["Dia", "Lei e artigos", "Página"], feito: "lidos", ex: "Dia 01 | CF/88: arts. 5º a 17 | pág. 6" },
     leiCrono: { campos: ["Data (AAAA-MM-DD)", "Lei", "Artigos"], feito: "cumpridos", ex: "2027-01-11 | Constituição Federal | arts. 1º a 5º" },
     leiTop: { campos: ["Lei", "Artigo", "Observação"], feito: "revisados", ex: "Constituição Federal | art. 5º | ler os incisos" },
     artigos: { campos: ["Título", "Autor", "Link"], feito: "lidos", ex: "Título do artigo | Autor | https://..." }
@@ -6024,6 +6045,22 @@ Responda agora usando somente o formato das 3 etapas (DATA_PROVA, QUESTOES_PROVA
     document.querySelectorAll("#leiTabs button").forEach(b => b.classList.toggle("active", b === btn));
     ["leiPlano", "leiCrono", "leiTop"].forEach(k => document.querySelector('[data-lista="' + k + '"]').hidden = k !== btn.dataset.lei);
   }));
+
+  // Roteiro do plano de leitura PRF pré-edital (atualizado em 09/12/2026): [página, leitura]
+  const PLANO_PRF = [["6", "CF/88: arts. 5º a 17"], ["17", "Código Penal: arts. 1º a 28 e 107 a 120"], ["24", "Declaração Universal dos Direitos Humanos (completa)"], ["28", "Código Penal: arts. 121 a 154-B"], ["39", "Lei de Drogas: arts. 1º a 47"], ["54", "Lei de Drogas: arts. 48 a 75"], ["65", "Código Penal: arts. 155 a 183-A"], ["76", "Lei 9.455/97 (Tortura) e Lei 12.850/2013 (Organizações criminosas), completas"], ["88", "Código Penal: arts. 312 a 359-H"], ["100", "Código Penal: arts. 289 a 311-A"], ["105", "Lei 13.869/2019 (Abuso de autoridade) e Lei 8.072/1990 (Crimes hediondos)"], ["115", "Pacto de São José: arts. 1º a 51"], ["127", "Pacto de São José: arts. 52 a 82"], ["132", "CF/88: arts. 20 a 24, 84 a 86, 142 e 144"], ["144", "CF/88: arts. 193 a 204 e 225 a 232"], ["154", "Estatuto do Desarmamento: cap. IV; Crimes Ambientais: caps. III e V"], ["161", "Código Penal: arts. 213 a 234-C e 250 a 285"], ["172", "CPP: arts. 6º a 13 e 24 a 62"], ["179", "CPP: arts. 155 a 225"], ["189", "CPP: arts. 226 a 250 e 282 a 310"], ["198", "ECA: arts. 1º a 32"], ["208", "ECA: arts. 33 a 73"], ["221", "ECA: arts. 74 a 109"], ["233", "ECA: arts. 110 a 163"], ["244", "ECA: arts. 164 a 197"], ["251", "ECA: arts. 197-A a 224"], ["258", "ECA: arts. 225 a 267"], ["271", "JECRIM (Lei 9.099/95): arts. 60 a 92"], ["276", "Lei 13.675/2018"], ["294", "Leis 12.037/09, 5.553/68, 9.654/98, 12.855/13 e 13.712/18; Decretos 1.655/95 e 8.282/14"], ["304", "Lei de Licitações: arts. 1º a 39"], ["328", "Lei de Licitações: arts. 40 a 75"], ["347", "CF/88: art. 39; Lei 8.112/90: arts. 1º a 39"], ["359", "Lei 8.112/90: arts. 40 a 115"], ["373", "Lei 8.112/90: arts. 116 a 182"], ["383", "Lei 8.112/90: arts. 183 a 253"], ["395", "CTB: arts. 1º a 95"], ["420", "CTB: arts. 96 a 160"], ["438", "CTB: arts. 161 a 268-A"], ["462", "CTB: arts. 269 a 340"]];
+  document.getElementById("leiPrfBtn").addEventListener("click", () => {
+    if (listaDe("leiPlano").some(i => i.prf)) { alert("O plano PRF já foi carregado."); return; }
+    const inicio = prompt("Data de início do cronograma (AAAA-MM-DD).\nDeixe em branco para carregar só o plano.", todayKey());
+    if (inicio === null) return;
+    const m = inicio.trim().match(/^(\d{4})-(\d\d)-(\d\d)$/);
+    if (inicio.trim() && !m) { alert("Data inválida. Use AAAA-MM-DD."); return; }
+    PLANO_PRF.forEach((d, i) => {
+      const dia = "Dia " + String(i + 1).padStart(2, "0");
+      listaDe("leiPlano").push({ id: uid(), v: [dia, d[1], "pág. " + d[0]], done: false, prf: true });
+      if (m) listaDe("leiCrono").push({ id: uid(), v: [todayKey(addDays(new Date(+m[1], m[2] - 1, +m[3]), i)), dia, d[1]], done: false, prf: true });
+    });
+    save(); renderListas(["leiPlano", "leiCrono"]);
+  });
 
   function cadernoList() { if (!Array.isArray(state.caderno)) state.caderno = []; return state.caderno; }
   function cadernoTopicOf(e) {
